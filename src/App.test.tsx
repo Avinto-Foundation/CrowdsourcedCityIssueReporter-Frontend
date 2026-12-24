@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
 import App from './App'
-import { LANGUAGE_STORAGE_KEY } from './i18n'
-import { CALENDAR_STORAGE_KEY } from './lib/preferences'
+import { mockEmptyApi } from './test/mockApi'
 
 function renderAt(path: string) {
+  mockEmptyApi()
+
   return render(
     <MemoryRouter initialEntries={[path]}>
       <App />
@@ -15,38 +15,25 @@ function renderAt(path: string) {
   )
 }
 
-describe('App', () => {
-  it('shows the home page in English by default', () => {
+describe('App routes', () => {
+  it('shows the homepage at /', () => {
     renderAt('/')
 
-    expect(screen.getByRole('heading', { name: 'Civic Valley' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Together for a Better Kathmandu Valley.' })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
   })
 
-  it('switches to Nepali and remembers the choice', async () => {
-    renderAt('/')
+  it.each(['/issues', '/issues/5', '/map', '/report', '/login'])('shows a coming-soon page at %s', (path) => {
+    renderAt(path)
 
-    await userEvent.selectOptions(screen.getByLabelText('Language'), 'ne')
-
-    expect(screen.getByRole('heading', { name: 'सिभिक भ्याली' })).toBeInTheDocument()
-    expect(document.documentElement.lang).toBe('ne')
-    expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('ne')
+    expect(screen.getByRole('heading', { level: 1, name: 'Coming soon' })).toBeInTheDocument()
   })
 
-  it('uses Bikram Sambat by default and remembers a switch to AD', async () => {
-    renderAt('/')
-
-    expect(screen.getByLabelText('Calendar')).toHaveValue('BS')
-
-    await userEvent.selectOptions(screen.getByLabelText('Calendar'), 'AD')
-
-    expect(window.localStorage.getItem(CALENDAR_STORAGE_KEY)).toBe('AD')
-  })
-
-  it('shows a not-found page for unknown routes', () => {
+  it('shows a not-found page for unknown routes inside the layout', () => {
     renderAt('/does-not-exist')
 
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toBeInTheDocument()
   })
 })

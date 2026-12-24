@@ -94,6 +94,11 @@ export function formatDate(value: string | Date, options: DateDisplayOptions): s
   return options.withTime ? `${formatted}, ${formatNepalTime(date, options.language)}` : formatted
 }
 
+/** Format a number with Nepali digits in Nepali and grouping in both languages. */
+export function formatNumber(value: number, language: Language): string {
+  return new Intl.NumberFormat(locale(language)).format(value)
+}
+
 /** Today's calendar date in Nepal Time as YYYY-MM-DD (AD), for API date filters. */
 export function nepalToday(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {

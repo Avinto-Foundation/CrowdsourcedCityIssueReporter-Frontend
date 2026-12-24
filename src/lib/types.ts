@@ -1,0 +1,77 @@
+/** Shapes of the backend API responses used by the frontend. */
+
+export type IssueStatus = 'Submitted' | 'Under Review' | 'Assigned' | 'In Progress' | 'Resolved' | 'Closed'
+
+export const ISSUE_STATUSES: IssueStatus[] = ['Submitted', 'Under Review', 'Assigned', 'In Progress', 'Resolved', 'Closed']
+
+export type IssuePriority = 'Low' | 'Medium' | 'High' | 'Urgent'
+
+/** A page of results from a paginated list endpoint. */
+export interface Paginated<T> {
+  count: number
+  next: string | null
+  previous: string | null
+  results: T[]
+}
+
+export interface WardDetails {
+  id: number
+  ward_number: number
+  municipality: number
+  municipality_name: string
+  municipality_name_ne: string
+  district: number
+  district_name: string
+  district_name_ne: string
+}
+
+export interface CategoryDetails {
+  id: number
+  name_en: string
+  name_ne: string
+}
+
+/** An issue as returned by the public issue list and detail endpoints. */
+export interface PublicIssue {
+  id: number
+  category: number
+  category_details: CategoryDetails
+  ward: number
+  ward_details: WardDetails
+  title: string
+  description: string
+  latitude: number
+  longitude: number
+  status: IssueStatus
+  priority: IssuePriority
+  upvote_count: number
+  downvote_count: number
+  created_at: string
+  updated_at: string
+}
+
+export interface IssueImage {
+  id: number
+  issue: number
+  uploaded_by: number
+  file_name: string
+  content_type: string
+  image_type: 'Reporter' | 'Progress'
+  uploaded_at: string
+}
+
+export interface Category {
+  id: number
+  category_name_en: string
+  category_name_ne: string
+  description_en: string
+  description_ne: string
+  is_active: boolean
+  created_at: string
+}
+
+export interface District {
+  id: number
+  district_name: string
+  district_name_ne: string
+}
