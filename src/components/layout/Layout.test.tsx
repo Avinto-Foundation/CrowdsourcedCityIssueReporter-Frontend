@@ -88,6 +88,15 @@ describe('Layout', () => {
 
     const footer = screen.getByRole('navigation', { name: 'Footer navigation' })
     expect(within(footer).getByRole('link', { name: 'Browse Issues' })).toHaveAttribute('href', '/issues')
-    expect(screen.getByText('Dates and times are shown in Nepal Time.')).toBeInTheDocument()
+    expect(within(screen.getByRole('contentinfo')).getByText('Dates and times are shown in Nepal Time.')).toBeInTheDocument()
+  })
+
+  it('shows the language and calendar switches only once, in the header', () => {
+    renderLayout()
+
+    expect(screen.getAllByRole('group', { name: 'Language' })).toHaveLength(1)
+    expect(screen.getAllByRole('group', { name: 'Calendar' })).toHaveLength(1)
+    expect(within(screen.getByRole('banner')).getByRole('group', { name: 'Language' })).toBeInTheDocument()
+    expect(within(screen.getByRole('contentinfo')).queryByRole('group')).not.toBeInTheDocument()
   })
 })
