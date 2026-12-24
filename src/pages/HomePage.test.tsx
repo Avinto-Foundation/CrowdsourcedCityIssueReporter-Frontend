@@ -243,6 +243,9 @@ describe('HomePage', () => {
     const category = (await screen.findByRole('heading', { name: 'Water Supply' })).closest('a')!
     expect(category).toHaveAttribute('href', '/issues?category=2')
     expect(within(category).getByText('Leaking pipes')).toBeInTheDocument()
+    // The Nepali name leads the card, hidden from screen readers since it repeats the heading.
+    expect(within(category).getByText('खानेपानी')).toHaveAttribute('lang', 'ne')
+    expect(within(category).getByText('खानेपानी')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('shows how many reports each category has and how many are being worked on', async () => {

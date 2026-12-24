@@ -33,7 +33,12 @@ function CategoryCounts({ categoryId }: { categoryId: number }) {
   )
 }
 
-/** The active issue categories with their live report counts, each linking to the issues in it. */
+/**
+ * The active issue categories with their live report counts, each linking to
+ * the issues in it. Every card leads with the category's Nepali name in large
+ * serif type, the same in both languages; the heading screen readers announce
+ * is the name in the reader's language.
+ */
 export function CategoriesSection() {
   const { t } = useTranslation()
   const { language } = usePreferences()
@@ -57,10 +62,21 @@ export function CategoriesSection() {
                   className="group flex w-full items-start gap-gutter-md p-gutter-lg transition-colors duration-150 hover:bg-teal-tint/50"
                 >
                   <div className="flex flex-1 flex-col gap-0.5">
-                    <h3 className="text-title-md text-ink group-hover:text-teal">
-                      {nepali ? category.category_name_ne : category.category_name_en}
-                    </h3>
-                    <p className="text-label-sm text-pretty text-muted">{nepali ? category.description_ne : category.description_en}</p>
+                    {nepali ? (
+                      <>
+                        <h3 className="font-serif text-headline-md text-teal">{category.category_name_ne}</h3>
+                        <p lang="en" className="text-title-md text-ink group-hover:text-teal">{category.category_name_en}</p>
+                      </>
+                    ) : (
+                      <>
+                        {/* Repeats the heading in Nepali, so screen readers skip it. */}
+                        <p lang="ne" aria-hidden="true" className="font-serif text-headline-md text-teal">
+                          {category.category_name_ne}
+                        </p>
+                        <h3 className="text-title-md text-ink group-hover:text-teal">{category.category_name_en}</h3>
+                      </>
+                    )}
+                    <p className="mt-gutter-xs text-label-sm text-pretty text-muted">{nepali ? category.description_ne : category.description_en}</p>
                     <CategoryCounts categoryId={category.id} />
                   </div>
                   <ChevronRight
