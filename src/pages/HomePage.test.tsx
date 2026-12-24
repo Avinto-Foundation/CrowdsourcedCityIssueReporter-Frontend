@@ -208,6 +208,8 @@ describe('HomePage', () => {
     await registerRow('Waste in Lalitpur')
 
     expect(within(filters).getByRole('button', { name: 'All districts' })).toHaveAttribute('aria-pressed', 'true')
+    // Phones show the shorter "All", but the button keeps its full name.
+    expect(within(within(filters).getByRole('button', { name: 'All districts' })).getByText('All')).toHaveClass('sm:hidden')
     await user.click(within(filters).getByRole('button', { name: 'Lalitpur' }))
 
     expect(within(filters).getByRole('button', { name: 'Lalitpur' })).toHaveAttribute('aria-pressed', 'true')

@@ -79,20 +79,31 @@ export function RecentReportsSection() {
       description={t('home.recent.description')}
     >
       {/* The district tabs and the register form one card. Selection is marked
-          with the same teal underline as the current page in the navigation. */}
+          with the same teal underline as the current page in the navigation.
+          On phones the labels and gaps are smaller, and "All districts" is
+          shortened to "All", so all four fit without scrolling. */}
       <div className="overflow-hidden rounded-lg border border-line bg-surface">
-        <div role="group" aria-label={t('home.recent.filterLabel')} className="flex gap-gutter-lg overflow-x-auto border-b border-line px-gutter-md">
+        <div role="group" aria-label={t('home.recent.filterLabel')} className="flex gap-gutter-md overflow-x-auto border-b border-line px-gutter-md sm:gap-gutter-lg">
           {filters.map((value) => (
             <button
               key={value}
               type="button"
               aria-pressed={filter === value}
               onClick={() => setFilter(value)}
-              className={`-mb-px min-h-12 shrink-0 border-b-2 text-label-lg whitespace-nowrap transition-colors duration-150 ${
+              // Screen readers always hear the full name, also when "All" is shown.
+              aria-label={value === 'all' ? t('home.recent.all') : undefined}
+              className={`-mb-px min-h-12 shrink-0 border-b-2 text-label-sm font-semibold whitespace-nowrap sm:text-label-lg transition-colors duration-150 ${
                 filter === value ? 'border-teal text-teal' : 'border-transparent text-muted hover:text-ink'
               }`}
             >
-              {filterName(value)}
+              {value === 'all' ? (
+                <>
+                  <span className="sm:hidden">{t('home.recent.allShort')}</span>
+                  <span className="max-sm:hidden">{t('home.recent.all')}</span>
+                </>
+              ) : (
+                filterName(value)
+              )}
             </button>
           ))}
         </div>
