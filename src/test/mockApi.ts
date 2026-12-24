@@ -77,6 +77,7 @@ export function makeUser(overrides: Partial<AuthUser> = {}): AuthUser {
     username: 'sita',
     full_name: 'Sita Shrestha',
     email: 'sita@example.com',
+    role: 'Registered User',
     preferred_language: 'en',
     ...overrides,
   }
