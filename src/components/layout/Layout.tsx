@@ -23,10 +23,10 @@ export function Layout() {
   }, [pathname, hash])
 
   return (
-    <div className="flex min-h-screen flex-col bg-warm-ivory text-main-text antialiased">
+    <div className="flex min-h-screen flex-col bg-paper text-ink antialiased">
       <a
         href="#main-content"
-        className="sr-only rounded-base bg-white px-gutter-md py-gutter-sm text-label-lg text-main-text focus:not-sr-only focus:fixed focus:top-gutter-sm focus:left-gutter-sm focus:z-50"
+        className="sr-only rounded-sm bg-surface px-gutter-md py-gutter-sm text-label-lg text-ink focus:not-sr-only focus:fixed focus:top-gutter-sm focus:left-gutter-sm focus:z-50"
       >
         {t('skipLink')}
       </a>

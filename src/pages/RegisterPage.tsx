@@ -18,6 +18,8 @@ import { focusFirstError } from '../lib/focusFirstError'
 import { usePreferences } from '../lib/preferences'
 import { useSession } from '../lib/session'
 import { EMAIL_PATTERN, MAX_LENGTH, MIN_PASSWORD_LENGTH, PHONE_PATTERN, USERNAME_PATTERN } from '../lib/validation'
+import { buttonClass, textLinkClass } from '../components/ui/buttonStyles'
+import { ErrorMessage } from '../components/forms/ErrorMessage'
 
 type FormValues = RegistrationData
 
@@ -120,15 +122,15 @@ export function RegisterPage() {
   if (registeredEmail) {
     return (
       <AuthShell title={t('auth.register.successTitle')} description={t('auth.register.successDescription', { email: registeredEmail })}>
-        <div className="flex items-center gap-gutter-sm rounded-base bg-sage-tint px-gutter-md py-3 text-body-md text-sage-deep" role="status">
+        <div className="flex items-center gap-gutter-sm rounded-sm bg-leaf-tint px-gutter-md py-3 text-body-md text-leaf" role="status">
           <MailCheck size={20} aria-hidden="true" className="shrink-0" />
           {t('auth.register.successNote')}
         </div>
         <div className="flex flex-col gap-gutter-sm">
-          <p className="text-body-md text-warm-taupe">{t('auth.register.noEmail')}</p>
+          <p className="text-body-md text-muted">{t('auth.register.noEmail')}</p>
           <ResendVerification email={registeredEmail} />
         </div>
-        <Link to="/login" className="inline-flex w-full items-center justify-center rounded-base bg-terracotta-deep px-gutter-lg py-3.5 text-label-lg text-white transition-colors duration-150 hover:bg-main-text">
+        <Link to="/login" className={`${buttonClass()} w-full`}>
           {t('auth.register.goToLogin')}
         </Link>
       </AuthShell>
@@ -151,33 +153,6 @@ export function RegisterPage() {
           error={fieldError('full_name')}
           onChange={(event) => update('full_name', event.target.value)}
         />
-        <div className="grid gap-gutter-md sm:grid-cols-2">
-          <TextField
-            label={t('auth.fields.username')}
-            name="username"
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            maxLength={MAX_LENGTH.username}
-            hint={t('auth.hints.username')}
-            value={values.username}
-            error={fieldError('username')}
-            onChange={(event) => update('username', event.target.value)}
-          />
-          <TextField
-            label={t('auth.fields.phone')}
-            name="phone_number"
-            type="tel"
-            autoComplete="tel"
-            inputMode="tel"
-            optional
-            maxLength={MAX_LENGTH.phone_number}
-            hint={t('auth.hints.phone')}
-            value={values.phone_number}
-            error={fieldError('phone_number')}
-            onChange={(event) => update('phone_number', event.target.value)}
-          />
-        </div>
         <TextField
           label={t('auth.fields.email')}
           name="email"
@@ -189,15 +164,57 @@ export function RegisterPage() {
           error={fieldError('email')}
           onChange={(event) => update('email', event.target.value)}
         />
+        <TextField
+          label={t('auth.fields.username')}
+          name="username"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={MAX_LENGTH.username}
+          hint={t('auth.hints.username')}
+          value={values.username}
+          error={fieldError('username')}
+          onChange={(event) => update('username', event.target.value)}
+        />
+        <TextField
+          label={t('auth.fields.phone')}
+          name="phone_number"
+          type="tel"
+          autoComplete="tel"
+          inputMode="tel"
+          optional
+          maxLength={MAX_LENGTH.phone_number}
+          hint={t('auth.hints.phone')}
+          value={values.phone_number}
+          error={fieldError('phone_number')}
+          onChange={(event) => update('phone_number', event.target.value)}
+        />
+        <PasswordField
+          label={t('auth.fields.password')}
+          name="password"
+          autoComplete="new-password"
+          hint={t('auth.hints.password')}
+          value={values.password}
+          error={fieldError('password')}
+          onChange={(event) => update('password', event.target.value)}
+        />
+        <PasswordField
+          label={t('auth.fields.confirmPassword')}
+          name="password_confirm"
+          autoComplete="new-password"
+          value={values.password_confirm}
+          error={fieldError('password_confirm')}
+          onChange={(event) => update('password_confirm', event.target.value)}
+        />
 
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-label-lg text-main-text">{t('auth.fields.language')}</legend>
+          <legend className="mb-1.5 text-label-lg text-ink">{t('auth.fields.language')}</legend>
           <div className="grid grid-cols-2 gap-gutter-sm">
             {LANGUAGES.map((option: Language) => (
               <label
                 key={option}
-                className={`flex cursor-pointer items-center gap-gutter-sm rounded-base border px-3.5 py-3 text-body-md transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-terracotta-deep ${
-                  values.preferred_language === option ? 'border-terracotta-deep bg-terracotta-tint' : 'border-neutral-border bg-white hover:bg-neutral-subtle'
+                className={`flex cursor-pointer items-center gap-gutter-sm rounded-sm border px-3.5 py-2 text-body-md transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-teal ${
+                  values.preferred_language === option ? 'border-teal bg-teal-tint' : 'border-line bg-surface hover:border-line-strong'
                 }`}
               >
                 <input
@@ -206,41 +223,21 @@ export function RegisterPage() {
                   value={option}
                   checked={values.preferred_language === option}
                   onChange={() => update('preferred_language', option)}
-                  className="accent-terracotta-deep"
+                  className="accent-teal"
                 />
                 <span lang={option}>{t(`language.${option}`)}</span>
               </label>
             ))}
           </div>
-          {errors.preferred_language && <p className="text-label-sm text-terracotta-deep">{errors.preferred_language}</p>}
+          {errors.preferred_language && <ErrorMessage>{errors.preferred_language}</ErrorMessage>}
         </fieldset>
-
-        <div className="grid gap-gutter-md sm:grid-cols-2">
-          <PasswordField
-            label={t('auth.fields.password')}
-            name="password"
-            autoComplete="new-password"
-            hint={t('auth.hints.password')}
-            value={values.password}
-            error={fieldError('password')}
-            onChange={(event) => update('password', event.target.value)}
-          />
-          <PasswordField
-            label={t('auth.fields.confirmPassword')}
-            name="password_confirm"
-            autoComplete="new-password"
-            value={values.password_confirm}
-            error={fieldError('password_confirm')}
-            onChange={(event) => update('password_confirm', event.target.value)}
-          />
-        </div>
 
         <SubmitButton busy={busy} busyLabel={t('auth.register.submitting')}>{t('auth.register.submit')}</SubmitButton>
       </form>
 
-      <p className="text-body-md text-warm-taupe">
+      <p className="text-body-md text-muted">
         {t('auth.register.haveAccount')}{' '}
-        <Link to="/login" className="text-label-lg text-terracotta-deep underline-offset-2 hover:underline">{t('auth.register.loginLink')}</Link>
+        <Link to="/login" className={textLinkClass}>{t('auth.register.loginLink')}</Link>
       </p>
     </AuthShell>
   )

@@ -14,6 +14,7 @@ import { errorsFromRequest, FORM_ERROR_KEY, type FieldErrors } from '../lib/form
 import { focusFirstError } from '../lib/focusFirstError'
 import { useSession } from '../lib/session'
 import { EMAIL_PATTERN } from '../lib/validation'
+import { textLinkClass } from '../components/ui/buttonStyles'
 
 const FIELD_ORDER = ['login', 'password'] as const
 
@@ -119,15 +120,15 @@ export function LoginPage() {
           error={errors.password || undefined}
           onChange={(event) => update('password', event.target.value)}
         />
-        <Link to="/forgot-password" className="self-end text-label-sm text-terracotta-deep underline-offset-2 hover:underline">
+        <Link to="/forgot-password" className={`self-end text-label-sm ${textLinkClass}`}>
           {t('auth.login.forgot')}
         </Link>
         <SubmitButton busy={busy} busyLabel={t('auth.login.submitting')}>{t('auth.login.submit')}</SubmitButton>
       </form>
 
-      <p className="text-body-md text-warm-taupe">
+      <p className="text-body-md text-muted">
         {t('auth.login.noAccount')}{' '}
-        <Link to="/register" className="text-label-lg text-terracotta-deep underline-offset-2 hover:underline">{t('auth.login.registerLink')}</Link>
+        <Link to="/register" className={textLinkClass}>{t('auth.login.registerLink')}</Link>
       </p>
     </AuthShell>
   )

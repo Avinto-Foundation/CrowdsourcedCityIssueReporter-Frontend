@@ -2,7 +2,7 @@
  * Backend calls for issues, categories and geography.
  */
 import { apiFetch, buildUrl } from './api'
-import type { Category, District, IssueImage, IssueStatus, Paginated, PublicIssue } from './types'
+import type { Category, District, IssueImage, IssueStatus, Municipality, Paginated, PublicIssue, Ward } from './types'
 
 /** Filters accepted by the public issue list. */
 export interface IssueListFilters {
@@ -60,4 +60,28 @@ export async function countMunicipalities(signal?: AbortSignal): Promise<number>
   const page = await apiFetch<Paginated<unknown>>('/geography/municipalities/', { signal })
 
   return page.count
+}
+
+/** Most pages a list will follow, so a broken `next` link cannot loop forever. */
+const MAX_PAGES = 20
+
+/** Get every item of a paginated list, page by page. */
+async function listAllPages<T>(path: string, query: Record<string, number>, signal?: AbortSignal): Promise<T[]> {
+  const items: T[] = []
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    const result = await apiFetch<Paginated<T>>(path, { query: { ...query, page }, signal })
+    items.push(...result.results)
+    if (!result.next) break
+  }
+  return items
+}
+
+/** List every municipality in a district. */
+export function listMunicipalities(districtId: number, signal?: AbortSignal): Promise<Municipality[]> {
+  return listAllPages('/geography/municipalities/', { district_id: districtId }, signal)
+}
+
+/** List every ward in a municipality, in ward number order. */
+export function listWards(municipalityId: number, signal?: AbortSignal): Promise<Ward[]> {
+  return listAllPages('/geography/wards/', { municipality_id: municipalityId }, signal)
 }

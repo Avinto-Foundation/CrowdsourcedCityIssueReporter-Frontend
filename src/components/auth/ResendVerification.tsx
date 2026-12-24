@@ -5,6 +5,7 @@ import { resendVerification } from '../../lib/auth'
 import { EMAIL_PATTERN } from '../../lib/validation'
 import { FormAlert } from '../forms/FormAlert'
 import { TextField } from '../forms/TextField'
+import { buttonClass } from '../ui/buttonStyles'
 
 type ResendState = 'idle' | 'sending' | 'sent' | 'failed'
 
@@ -56,7 +57,7 @@ export function ResendVerification({ email: knownEmail }: ResendVerificationProp
       <button
         type="submit"
         disabled={state === 'sending'}
-        className="self-start rounded-base border border-neutral-border bg-white px-gutter-md py-2.5 text-label-lg text-main-text transition-colors duration-150 hover:bg-neutral-subtle disabled:cursor-wait disabled:opacity-80"
+        className={`${buttonClass('secondary')} self-start`}
       >
         {state === 'sending' ? t('auth.verify.sending') : t('auth.verify.resend')}
       </button>

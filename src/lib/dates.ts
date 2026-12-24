@@ -94,9 +94,13 @@ export function formatDate(value: string | Date, options: DateDisplayOptions): s
   return options.withTime ? `${formatted}, ${formatNepalTime(date, options.language)}` : formatted
 }
 
-/** Format a number with Nepali digits in Nepali and grouping in both languages. */
-export function formatNumber(value: number, language: Language): string {
-  return new Intl.NumberFormat(locale(language)).format(value)
+/**
+ * Format a number with the language's digits (Devanagari for Nepali).
+ * With `minDigits`, pad it with leading zeros and leave out separators, as in a register number.
+ */
+export function formatNumber(value: number, language: Language, minDigits?: number): string {
+  const options: Intl.NumberFormatOptions = minDigits ? { minimumIntegerDigits: minDigits, useGrouping: false } : {}
+  return new Intl.NumberFormat(locale(language), options).format(value)
 }
 
 /** Today's calendar date in Nepal Time as YYYY-MM-DD (AD), for API date filters. */

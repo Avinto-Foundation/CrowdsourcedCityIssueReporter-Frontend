@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import { LogoMark } from './Logo'
+import { LogoMark, Wordmark } from './Logo'
 import { NAV_LINKS } from './navLinks'
 
 /**
@@ -12,23 +12,22 @@ export function SiteFooter() {
   const { t } = useTranslation()
 
   return (
-    <footer className="border-t border-neutral-border bg-white py-12">
+    <footer className="bg-teal-deep py-12 text-white">
       <div className="mx-auto max-w-7xl px-gutter-md sm:px-page-margin">
-        <div className="grid grid-cols-1 gap-gutter-xl border-b border-neutral-border pb-gutter-xl md:grid-cols-12">
+        <div className="grid grid-cols-1 gap-gutter-xl border-b border-white/15 pb-gutter-xl md:grid-cols-12">
           <div className="flex flex-col gap-gutter-md md:col-span-7">
             <div className="flex items-center gap-gutter-sm">
-              <LogoMark size={28} />
-              <span className="text-title-lg text-main-text">{t('app.name')}</span>
+              <LogoMark size={28} tone="inverse" />
+              <Wordmark size="sm" tone="inverse" />
             </div>
-            <p className="max-w-prose text-body-md text-pretty text-warm-taupe">{t('footer.about')}</p>
-            <span className="text-label-sm text-main-text">{t('footer.scope')}</span>
+            <p className="max-w-prose text-body-md text-pretty text-white/80">{t('footer.about')}</p>
           </div>
 
           <div className="flex flex-col gap-gutter-sm md:col-span-4 md:col-start-9">
-            <h2 className="text-title-md text-main-text">{t('footer.quickLinks')}</h2>
+            <h2 className="font-sans text-title-md text-white">{t('footer.quickLinks')}</h2>
             <nav aria-label={t('nav.footer')} className="flex flex-col gap-gutter-xs">
               {NAV_LINKS.map((link) => (
-                <Link key={link.key} to={link.to} className="py-0.5 text-body-md text-warm-taupe hover:text-main-text">
+                <Link key={link.key} to={link.to} className="py-0.5 text-body-md text-white/80 underline-offset-4 hover:text-white hover:underline">
                   {t(link.key)}
                 </Link>
               ))}
@@ -37,8 +36,8 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col items-start justify-between gap-gutter-sm pt-gutter-lg sm:flex-row sm:items-center">
-          <span className="text-label-sm text-warm-taupe">{t('footer.platform')}</span>
-          <span className="text-label-sm text-warm-taupe">{t('footer.timeNote')}</span>
+          <span className="text-label-sm text-white/75">{t('footer.platform')}</span>
+          <span className="text-label-sm text-white/75">{t('footer.timeNote')}</span>
         </div>
       </div>
     </footer>

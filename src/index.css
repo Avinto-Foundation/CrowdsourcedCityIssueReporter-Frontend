@@ -1,83 +1,113 @@
 @import "tailwindcss";
 
 /*
- * Civic Valley design tokens, taken from the Stitch homepage design.
- * Use them as Tailwind classes, for example bg-warm-ivory, text-main-text,
- * p-gutter-lg, text-headline-lg and rounded-base.
+ * Civic Valley design tokens. Use them as Tailwind classes, for example
+ * bg-paper, text-ink, text-teal, font-serif, p-gutter-lg, text-headline-lg and rounded-lg.
  */
 @theme {
-  --font-sans: "Manrope Variable", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Mukta", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Martel", Georgia, serif;
 
-  --color-warm-ivory: #f8f5ef;
-  --color-clay-beige: #e8d9c8;
-  --color-terracotta: #b95d45;
-  --color-terracotta-deep: #99452f;
-  --color-terracotta-tint: #ffede9;
-  --color-muted-sage: #8a9a83;
-  --color-sage-deep: #3c4b38;
-  --color-sage-tint: #e5f6db;
-  --color-warm-taupe: #6c6258;
-  --color-main-text: #302824;
-  --color-neutral-border: #e2d5c5;
-  --color-neutral-subtle: #f2ece2;
+  /* Colours. Deep teal for headings, links and the selected tab or page;
+     Newar brick red, the colour of the valley's brick houses and temples,
+     for main actions; charcoal and cool greys for text; white and light grey
+     backgrounds. Marigold, iris and leaf are only used for issue status,
+     wine only for errors. */
+  --color-ink: #1e2326;
+  --color-body: #3a3f45;
+  --color-muted: #5f656d;
+  --color-paper: #f3f5f5;
+  --color-surface: #ffffff;
+  --color-subtle: #e9eded;
+  --color-line: #d8dedf;
+  --color-line-strong: #b5bec0;
+  --color-teal: #0f5c63;
+  --color-teal-deep: #0a464c;
+  --color-teal-tint: #e2efef;
+  --color-teal-soft: #a6cdcf;
+  --color-brick: #b4472c;
+  --color-brick-deep: #923820;
+  --color-brick-tint: #f8e7e1;
+  --color-marigold: #e0a21b;
+  --color-marigold-tint: #fbf0d6;
+  --color-iris: #3b5ba5;
+  --color-iris-tint: #e5eaf6;
+  --color-leaf: #276b43;
+  --color-leaf-tint: #e2f1e8;
+  --color-leaf-light: #7cc79a;
+  /* Errors: wine red, kept well apart from the brick of the main buttons. */
+  --color-wine: #9f1d2a;
+  --color-wine-tint: #fbe8ea;
+  --color-wine-light: #ffd3d9;
 
-  --radius-sm: 6px;
-  --radius-base: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
+  /* Shape: controls 4px, panels and cards 8px, status pills fully rounded. */
+  --radius-sm: 4px;
+  --radius-lg: 8px;
 
   --spacing-gutter-xs: 4px;
   --spacing-gutter-sm: 8px;
   --spacing-gutter-md: 16px;
   --spacing-gutter-lg: 24px;
   --spacing-gutter-xl: 32px;
-  --spacing-section: 64px;
+  --spacing-section: 80px;
   --spacing-page-margin: 24px;
 
-  --text-display-lg: 44px;
-  --text-display-lg--line-height: 52px;
+  /* Type scale: Martel for headings and figures, Mukta for everything else. */
+  --text-display-lg: 46px;
+  --text-display-lg--line-height: 60px;
   --text-display-lg--letter-spacing: -0.5px;
-  --text-display-lg--font-weight: 700;
+  --text-display-lg--font-weight: 800;
   --text-display-lg-mobile: 32px;
-  --text-display-lg-mobile--line-height: 40px;
+  --text-display-lg-mobile--line-height: 44px;
   --text-display-lg-mobile--letter-spacing: -0.25px;
-  --text-display-lg-mobile--font-weight: 700;
-  --text-headline-lg: 32px;
-  --text-headline-lg--line-height: 40px;
+  --text-display-lg-mobile--font-weight: 800;
+  --text-headline-lg: 30px;
+  --text-headline-lg--line-height: 42px;
   --text-headline-lg--letter-spacing: -0.25px;
   --text-headline-lg--font-weight: 700;
   --text-headline-md: 24px;
-  --text-headline-md--line-height: 32px;
-  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--line-height: 34px;
+  --text-headline-md--letter-spacing: -0.25px;
   --text-headline-md--font-weight: 700;
-  --text-title-lg: 20px;
+  --text-title-lg: 21px;
   --text-title-lg--line-height: 28px;
-  --text-title-lg--font-weight: 600;
-  --text-title-md: 16px;
+  --text-title-lg--font-weight: 700;
+  --text-title-md: 17px;
   --text-title-md--line-height: 24px;
-  --text-title-md--font-weight: 600;
-  --text-body-lg: 17px;
-  --text-body-lg--line-height: 27px;
+  --text-title-md--font-weight: 700;
+  --text-body-lg: 19px;
+  --text-body-lg--line-height: 30px;
   --text-body-lg--font-weight: 400;
-  --text-body-md: 15px;
-  --text-body-md--line-height: 22px;
+  --text-body-md: 17px;
+  --text-body-md--line-height: 26px;
   --text-body-md--font-weight: 400;
-  --text-label-lg: 14px;
-  --text-label-lg--line-height: 20px;
+  --text-label-lg: 16px;
+  --text-label-lg--line-height: 22px;
   --text-label-lg--font-weight: 600;
-  --text-label-sm: 12px;
-  --text-label-sm--line-height: 16px;
-  --text-label-sm--letter-spacing: 0.2px;
-  --text-label-sm--font-weight: 600;
+  --text-label-sm: 14px;
+  --text-label-sm--line-height: 20px;
+  --text-label-sm--font-weight: 500;
 }
 
 @layer base {
-  [lang="ne"] {
-    font-family: "Noto Sans Devanagari", "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+  }
+
+  body {
+    color: var(--color-body);
+  }
+
+  /* Martel uses old-style figures by default; counts read better at full height. */
+  h1,
+  h2,
+  .font-serif {
+    font-variant-numeric: lining-nums;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-terracotta-deep);
+    outline: 3px solid var(--color-teal);
     outline-offset: 2px;
   }
 }

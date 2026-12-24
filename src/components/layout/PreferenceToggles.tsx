@@ -17,10 +17,13 @@ interface SegmentedToggleProps<T extends string> {
   onChange: (value: T) => void
 }
 
-/** A small group of buttons where exactly one is pressed, as in the design's language selector. */
+/**
+ * A small group of text buttons where exactly one is pressed. The pressed one
+ * carries the same teal underline as the current page in the navigation.
+ */
 function SegmentedToggle<T extends string>({ label, options, value, onChange }: SegmentedToggleProps<T>) {
   return (
-    <div role="group" aria-label={label} className="inline-flex items-center rounded-base border border-neutral-border bg-warm-ivory p-0.5">
+    <div role="group" aria-label={label} className="inline-flex items-center gap-gutter-sm">
       {options.map((option) => {
         const pressed = option.value === value
 
@@ -34,8 +37,8 @@ function SegmentedToggle<T extends string>({ label, options, value, onChange }: 
             onClick={() => onChange(option.value)}
             className={
               pressed
-                ? 'rounded-sm border border-neutral-border bg-white px-2.5 py-1 text-label-sm text-main-text transition-colors duration-150'
-                : 'rounded-sm border border-transparent px-2.5 py-1 text-label-sm text-warm-taupe transition-colors duration-150 hover:text-main-text'
+                ? 'min-h-10 border-b-2 border-teal px-1 pt-0.5 text-label-sm text-teal'
+                : 'min-h-10 border-b-2 border-transparent px-1 pt-0.5 text-label-sm text-muted transition-colors duration-150 hover:text-ink'
             }
           >
             {option.label}

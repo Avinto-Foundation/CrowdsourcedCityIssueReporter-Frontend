@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatDate, formatNepalTime, nepalCalendarDate, nepalToday, toBikramSambat } from './dates'
+import { formatDate, formatNepalTime, formatNumber, nepalCalendarDate, nepalToday, toBikramSambat } from './dates'
 
 describe('test environment', () => {
   it('runs in UTC, not the developer machine time zone', () => {
@@ -55,5 +55,18 @@ describe('nepalToday', () => {
   it('returns the Nepal Time date for API filters', () => {
     expect(nepalToday(new Date('2026-12-31T18:15:00Z'))).toBe('2027-01-01')
     expect(nepalToday(new Date('2026-12-31T18:14:00Z'))).toBe('2026-12-31')
+  })
+})
+
+describe('formatNumber', () => {
+  it('uses the language\'s digits', () => {
+    expect(formatNumber(1234, 'en')).toBe('1,234')
+    expect(formatNumber(21, 'ne')).toBe('२१')
+  })
+
+  it('pads register numbers with zeros and no separators', () => {
+    expect(formatNumber(7, 'en', 4)).toBe('0007')
+    expect(formatNumber(12345, 'en', 4)).toBe('12345')
+    expect(formatNumber(7, 'ne', 4)).toBe('०००७')
   })
 })

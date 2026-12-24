@@ -26,7 +26,7 @@ export function AccountLinks({ onNavigate }: AccountLinksProps) {
 
   if (!user) {
     return (
-      <Link to="/login" onClick={onNavigate} className="px-2 py-2 text-label-lg text-main-text transition-colors duration-150 hover:text-terracotta-deep">
+      <Link to="/login" onClick={onNavigate} className="px-2 py-2 text-label-lg text-ink transition-colors duration-150 hover:text-teal">
         {t('nav.login')}
       </Link>
     )
@@ -46,8 +46,8 @@ export function AccountLinks({ onNavigate }: AccountLinksProps) {
 
   return (
     <div className="flex items-center gap-gutter-sm">
-      <span className="flex max-w-48 items-center gap-1.5 text-label-lg text-main-text">
-        <UserRound size={18} aria-hidden="true" className="shrink-0 text-warm-taupe" />
+      <span className="flex max-w-48 items-center gap-1.5 text-label-lg text-ink">
+        <UserRound size={18} aria-hidden="true" className="shrink-0 text-muted" />
         <span className="truncate" title={user.full_name}>
           <span className="sr-only">{t('nav.signedInAs')} </span>
           {user.full_name || user.username}
@@ -57,7 +57,7 @@ export function AccountLinks({ onNavigate }: AccountLinksProps) {
         type="button"
         onClick={handleSignOut}
         disabled={signingOut}
-        className="rounded-base px-2 py-2 text-label-lg text-warm-taupe transition-colors duration-150 hover:text-terracotta-deep disabled:cursor-wait"
+        className="rounded-sm px-2 py-2 text-label-lg text-muted transition-colors duration-150 hover:text-teal disabled:cursor-wait"
       >
         {t('nav.logout')}
       </button>
