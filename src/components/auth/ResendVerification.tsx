@@ -12,10 +12,12 @@ type ResendState = 'idle' | 'sending' | 'sent' | 'failed'
 interface ResendVerificationProps {
   /** Address to send to. When missing, the user is asked for it. */
   email?: string
+  /** True when resending is the main action on the page: a full-width primary button. */
+  primary?: boolean
 }
 
 /** Button (and, when needed, an email field) to send the verification email again. */
-export function ResendVerification({ email: knownEmail }: ResendVerificationProps) {
+export function ResendVerification({ email: knownEmail, primary = false }: ResendVerificationProps) {
   const { t } = useTranslation()
   const [email, setEmail] = useState(knownEmail ?? '')
   const [emailError, setEmailError] = useState<string>()
@@ -57,7 +59,7 @@ export function ResendVerification({ email: knownEmail }: ResendVerificationProp
       <button
         type="submit"
         disabled={state === 'sending'}
-        className={`${buttonClass('secondary')} self-start`}
+        className={primary ? `${buttonClass()} mt-gutter-sm w-full` : `${buttonClass('secondary')} self-start`}
       >
         {state === 'sending' ? t('auth.verify.sending') : t('auth.verify.resend')}
       </button>
