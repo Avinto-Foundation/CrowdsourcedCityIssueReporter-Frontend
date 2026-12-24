@@ -140,6 +140,50 @@ describe('apiFetch', () => {
     expect(error).toMatchObject({ status: 404, message: 'Issue not found.', data: { detail: 'Issue not found.' } })
   })
 
+  it('retries a GET request that cannot connect', async () => {
+    vi.useFakeTimers()
+    fetchMock
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(jsonResponse(200, { count: 3 }))
+
+    const result = apiFetch('/issues/')
+    await vi.runAllTimersAsync()
+
+    await expect(result).resolves.toEqual({ count: 3 })
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    vi.useRealTimers()
+  })
+
+  it('gives up on a GET request after two retries', async () => {
+    vi.useFakeTimers()
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    const result = apiFetch('/issues/')
+    const assertion = expect(result).rejects.toBeInstanceOf(TypeError)
+    await vi.runAllTimersAsync()
+
+    await assertion
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    vi.useRealTimers()
+  })
+
+  it('never retries a request that changes data', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, { csrfToken: 'token-1' }))
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+    await expect(apiFetch('/issues/', { method: 'POST', body: {} })).rejects.toBeInstanceOf(TypeError)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not retry a cancelled request', async () => {
+    fetchMock.mockRejectedValueOnce(new DOMException('Aborted', 'AbortError'))
+
+    await expect(apiFetch('/issues/')).rejects.toMatchObject({ name: 'AbortError' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('returns undefined for empty responses', async () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(200, { csrfToken: 'token-1' }))

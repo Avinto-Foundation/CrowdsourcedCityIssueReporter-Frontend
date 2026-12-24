@@ -46,6 +46,11 @@ function getErrorMessage(data: unknown): string | null {
   return null
 }
 
+// GET requests that fail to connect are retried after these delays (ms).
+// The Django development server refuses connections beyond a short queue
+// when a page sends many requests at once.
+const NETWORK_RETRY_DELAYS = [300, 800]
+
 let csrfToken: string | null = null
 let refreshPromise: Promise<boolean> | null = null
 
@@ -102,7 +107,32 @@ async function getCsrfToken(): Promise<string> {
   return csrfToken
 }
 
+function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError'
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 async function send(path: string, options: ApiRequestOptions): Promise<Response> {
+  const method = options.method ?? 'GET'
+
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await sendOnce(path, options)
+    } catch (error) {
+      // Only GET is safe to repeat: a failed POST may still have reached the server.
+      const canRetry = method === 'GET' && !isAbortError(error) && !options.signal?.aborted
+      if (!canRetry || attempt >= NETWORK_RETRY_DELAYS.length) {
+        throw error
+      }
+      await wait(NETWORK_RETRY_DELAYS[attempt])
+    }
+  }
+}
+
+async function sendOnce(path: string, options: ApiRequestOptions): Promise<Response> {
   const method = options.method ?? 'GET'
   const headers = new Headers({ Accept: 'application/json' })
   let body: BodyInit | undefined
@@ -148,6 +178,7 @@ function isCsrfFailure(status: number, data: unknown): boolean {
  *
  * - An expired access cookie is refreshed once and the request retried.
  * - A stale CSRF token is fetched again and the request retried once.
+ * - GET requests that cannot connect are retried twice.
  * - Error responses throw an ApiError with the status and body.
  */
 export async function apiFetch<T = unknown>(path: string, options: ApiRequestOptions = {}): Promise<T> {

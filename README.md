@@ -9,7 +9,8 @@ The API is provided by [CrowdsourcedCityIssueReporter-Backend](https://github.co
 - React 19 and TypeScript
 - Vite
 - React Router
-- Tailwind CSS
+- Tailwind CSS, with the Civic Valley design tokens
+- Manrope and Noto Sans Devanagari fonts (self-hosted), lucide icons
 - i18next (English and Nepali)
 - nepali-date-converter (Bikram Sambat dates)
 - Vitest and Testing Library
@@ -50,18 +51,27 @@ Copy `.env.example` to `.env` only if you need to change the defaults:
 
 ```text
 src/
-├── components/   # Shared UI components
-├── i18n/         # i18next setup and English/Nepali translations
-├── lib/          # API client, date helpers, user preferences
-├── pages/        # Route pages
-├── test/         # Test setup
-├── App.tsx       # Routes
-└── main.tsx      # Entry point
+├── assets/          # Images bundled with the app
+├── components/
+│   ├── home/        # Homepage sections
+│   ├── issues/      # Issue cards and status badges
+│   └── layout/      # Header, footer, navigation, language and calendar switches
+├── i18n/            # i18next setup and English/Nepali translations
+├── lib/             # API client, backend calls, types, dates, preferences
+├── pages/           # Route pages
+├── test/            # Test setup and API mocks
+├── App.tsx          # Routes
+└── main.tsx         # Entry point
 ```
+
+## Design
+
+The interface follows the Civic Valley homepage design made in Google Stitch. Its colours, type sizes, spacing and corner radii are defined as Tailwind tokens in `src/index.css`, so components use the design's names, for example `bg-warm-ivory`, `text-terracotta-deep`, `text-headline-lg`, `p-gutter-lg` and `rounded-base`. Text colours on their backgrounds meet WCAG AA contrast (at least 4.5:1).
 
 ## Conventions
 
-- **API calls** go through `apiFetch` in `src/lib/api.ts`. It sends cookies, adds the CSRF token to POST, PUT, PATCH and DELETE requests, refreshes an expired login once, and throws an `ApiError` with the response status and body.
+- **API calls** go through `apiFetch` in `src/lib/api.ts`. It sends cookies, adds the CSRF token to POST, PUT, PATCH and DELETE requests, refreshes an expired login once, retries GET requests that cannot connect, and throws an `ApiError` with the response status and body. Calls for each part of the backend live in their own module, such as `src/lib/issues.ts`, and components load data with the `useAsync` hook.
+- **Accessibility**: pages keep the skip link, landmarks and heading order from the layout; buttons that toggle show their state with `aria-pressed` or `aria-expanded`; decorative images and icons are hidden from screen readers.
 - **Dates**: the API returns UTC timestamps. Show them with `formatDate` from `src/lib/dates.ts`, which uses Nepal Time and the user's calendar choice (Bikram Sambat by default, or AD). Send dates to the API as Nepal Time `YYYY-MM-DD`, for example from `nepalToday()`.
 - **Text**: every visible string comes from `src/i18n/locales/en.json` and `ne.json`; add keys to both files.
 - **Preferences**: the interface language and calendar are saved on the device.

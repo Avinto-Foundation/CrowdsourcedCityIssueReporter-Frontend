@@ -1,7 +1,21 @@
 {
   "app": {
-    "name": "Civic Valley",
-    "tagline": "Report and follow civic issues across the Kathmandu Valley."
+    "name": "Civic Valley"
+  },
+  "skipLink": "Skip to main content",
+  "nav": {
+    "primary": "Primary navigation",
+    "mobile": "Mobile navigation",
+    "footer": "Footer navigation",
+    "home": "Home",
+    "browse": "Browse Issues",
+    "map": "Explore Map",
+    "about": "About Us",
+    "login": "Login",
+    "report": "Report an Issue",
+    "reportShort": "Report Issue",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu"
   },
   "language": {
     "label": "Language",
@@ -11,10 +25,95 @@
   "calendar": {
     "label": "Calendar",
     "BS": "BS",
-    "AD": "AD"
+    "AD": "AD",
+    "BSLong": "Bikram Sambat",
+    "ADLong": "Gregorian (AD)"
+  },
+  "status": {
+    "Submitted": "Submitted",
+    "Under Review": "Under Review",
+    "Assigned": "Assigned",
+    "In Progress": "In Progress",
+    "Resolved": "Resolved",
+    "Closed": "Closed"
+  },
+  "issue": {
+    "location": "District and municipality",
+    "wardAndDate": "Ward and date reported",
+    "ward": "Ward {{number}}",
+    "noPhoto": "No photo yet",
+    "photoAlt": "Photo of the reported issue: {{title}}"
   },
   "home": {
-    "today": "Today is {{date}}."
+    "hero": {
+      "scope": "Kathmandu · Lalitpur · Bhaktapur",
+      "title": "Together for a Better Kathmandu Valley.",
+      "subtitle": "Help improve our communities by reporting local problems and tracking the progress of public issues across Kathmandu, Lalitpur and Bhaktapur.",
+      "tagline": "Report local issues. Track progress. Improve your community.",
+      "report": "Report an Issue",
+      "explore": "Explore Reported Issues",
+      "imageAlt": "Quiet Kathmandu Valley neighbourhood street with traditional red brick facades, carved timber windows, and stone paving in morning light",
+      "caption": "Kathmandu Valley neighbourhood",
+      "captionTag": "Civic Infrastructure"
+    },
+    "stats": {
+      "heading": "Valley Activity Snapshot",
+      "description": "Live figures from the reports residents have submitted.",
+      "total": "Total Issues Reported",
+      "totalNote": "Reported by residents",
+      "resolved": "Issues Resolved",
+      "resolvedNote": "Resolved or closed",
+      "inProgress": "Issues In Progress",
+      "inProgressNote": "Assigned or being worked on",
+      "municipalities": "Municipalities Covered",
+      "municipalitiesNote": "Across 3 Valley districts",
+      "unavailable": "The figures are not available right now. Please try again later."
+    },
+    "recent": {
+      "heading": "Recent Community Reports",
+      "description": "The latest neighbourhood issues submitted by residents across Kathmandu, Lalitpur and Bhaktapur.",
+      "viewAll": "View All Issues",
+      "empty": "No issues have been reported yet.",
+      "emptyAction": "Be the first to report one",
+      "error": "Recent reports could not be loaded. Please try again later."
+    },
+    "map": {
+      "heading": "Explore Issues Across Kathmandu Valley",
+      "description": "See what has been reported in your neighbourhood, what is under review and what has recently been resolved.",
+      "issueCount_one": "{{formatted}} issue",
+      "issueCount_other": "{{formatted}} issues",
+      "explore": "Explore Interactive Map",
+      "illustrationNote": "Illustration only. The interactive map shows each reported issue on OpenStreetMap."
+    },
+    "how": {
+      "heading": "How It Works",
+      "description": "A straightforward three-step workflow connecting Kathmandu Valley residents with local municipal teams.",
+      "reportTitle": "Report a Problem",
+      "reportText": "Citizens submit an issue from their neighbourhood with a photo and location.",
+      "reviewTitle": "Municipal Teams Review",
+      "reviewText": "Relevant municipal staff review and manage assigned issues, while authorised administrators handle assignment and oversight.",
+      "trackTitle": "Track Progress",
+      "trackText": "Citizens follow updates until resolution."
+    },
+    "categories": {
+      "heading": "Reportable Issue Categories",
+      "description": "Select a category when submitting a report or filtering existing neighbourhood issues.",
+      "empty": "No categories have been set up yet.",
+      "error": "Categories could not be loaded. Please try again later."
+    }
+  },
+  "footer": {
+    "about": "Civic Valley is a community-driven platform helping residents report local public infrastructure issues and follow municipal progress across Kathmandu, Lalitpur and Bhaktapur.",
+    "scope": "Kathmandu · Lalitpur · Bhaktapur (Kathmandu Valley, Nepal)",
+    "quickLinks": "Quick Links",
+    "preferences": "Language and Calendar",
+    "platform": "Civic Valley · Kathmandu Valley Civic Platform",
+    "timeNote": "Dates and times are shown in Nepal Time."
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "message": "This page is being built and will be available shortly.",
+    "home": "Back to the home page"
   },
   "notFound": {
     "title": "Page not found",

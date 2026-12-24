@@ -5,10 +5,10 @@ export function NotFoundPage() {
   const { t } = useTranslation()
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-4 p-6">
-      <h1 className="text-2xl font-semibold text-slate-900">{t('notFound.title')}</h1>
-      <p className="text-slate-700">{t('notFound.message')}</p>
-      <Link className="text-blue-700 underline" to="/">{t('notFound.home')}</Link>
-    </main>
+    <div className="mx-auto flex max-w-2xl flex-col gap-gutter-md px-gutter-md py-section sm:px-page-margin">
+      <h1 className="text-headline-lg text-main-text">{t('notFound.title')}</h1>
+      <p className="text-body-lg text-warm-taupe">{t('notFound.message')}</p>
+      <Link to="/" className="self-start text-label-lg text-terracotta-deep underline hover:text-main-text">{t('notFound.home')}</Link>
+    </div>
   )
 }
