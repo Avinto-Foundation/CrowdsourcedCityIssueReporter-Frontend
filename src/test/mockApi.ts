@@ -1,18 +1,32 @@
 import { vi } from 'vitest'
 
+import type { AuthUser } from '../lib/auth'
 import type { Paginated, PublicIssue } from '../lib/types'
 
 /** What a mocked endpoint returns: a JSON body, or a full Response. */
 export type MockResult = unknown | Response
 
+/** A request as the handler sees it. */
+export interface MockRequest {
+  method: string
+  /** The parsed JSON body, if any. */
+  body: unknown
+  headers: Headers
+}
+
 /**
- * Replace fetch with a handler that receives each request URL. Plain values
- * are returned as JSON with status 200. Returns the mock so tests can
- * inspect the calls.
+ * Replace fetch with a handler that receives each request URL and its
+ * method and body. Plain values are returned as JSON with status 200.
+ * Returns the mock so tests can inspect the calls.
  */
-export function mockApi(handler: (url: URL) => MockResult) {
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-    const result = handler(new URL(String(input), 'http://localhost'))
+export function mockApi(handler: (url: URL, request: MockRequest) => MockResult) {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const request: MockRequest = {
+      method: init?.method ?? 'GET',
+      body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
+      headers: new Headers(init?.headers),
+    }
+    const result = handler(new URL(String(input), 'http://localhost'), request)
 
     if (result instanceof Response) {
       return result
@@ -34,9 +48,38 @@ export function page<T>(results: T[], count = results.length): Paginated<T> {
   return { count, next: null, previous: null, results }
 }
 
-/** An API that answers every list request with an empty page. */
+/** A JSON response with the given status. */
+export function jsonResponse(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+}
+
+/**
+ * Answers for the account endpoints every page touches: a CSRF token, and
+ * 401 for the profile and token refresh (a guest). Returns undefined for
+ * other paths so callers can handle them.
+ */
+export function guestAuth(url: URL): MockResult | undefined {
+  if (url.pathname === '/api/auth/csrf/') return { csrfToken: 'test-csrf-token' }
+  if (url.pathname === '/api/auth/profile/') return jsonResponse(401, { detail: 'Authentication credentials were not provided.' })
+  if (url.pathname === '/api/auth/refresh/') return jsonResponse(401, { detail: 'Refresh token not found.' })
+  return undefined
+}
+
+/** An API with a guest visitor that answers every list request with an empty page. */
 export function mockEmptyApi() {
-  return mockApi(() => page([]))
+  return mockApi((url) => guestAuth(url) ?? page([]))
+}
+
+/** A logged-in user with sensible defaults. */
+export function makeUser(overrides: Partial<AuthUser> = {}): AuthUser {
+  return {
+    id: 7,
+    username: 'sita',
+    full_name: 'Sita Shrestha',
+    email: 'sita@example.com',
+    preferred_language: 'en',
+    ...overrides,
+  }
 }
 
 /** A public issue with sensible defaults. */

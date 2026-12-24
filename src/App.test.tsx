@@ -23,10 +23,16 @@ describe('App routes', () => {
     expect(document.documentElement.lang).toBe('en')
   })
 
-  it.each(['/issues', '/issues/5', '/map', '/report', '/login'])('shows a coming-soon page at %s', (path) => {
+  it.each(['/issues', '/issues/5', '/map', '/report', '/forgot-password'])('shows a coming-soon page at %s', (path) => {
     renderAt(path)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Coming soon' })).toBeInTheDocument()
+  })
+
+  it.each([['/login', 'Log in'], ['/register', 'Create an account']])('shows the account page at %s', (path, heading) => {
+    renderAt(path)
+
+    expect(screen.getByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
   })
 
   it('shows a not-found page for unknown routes inside the layout', () => {
