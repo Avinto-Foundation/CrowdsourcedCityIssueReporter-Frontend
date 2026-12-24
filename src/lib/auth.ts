@@ -69,3 +69,12 @@ export function getProfile(signal?: AbortSignal): Promise<AuthUser> {
 export function resendVerification(email: string): Promise<MessageResponse> {
   return apiFetch('/auth/resend-verification/', { method: 'POST', body: { email } })
 }
+
+/**
+ * Verify an email address with the token from the verification link.
+ * Throws an ApiError with status 400 when the link is invalid or has expired.
+ * A link that was already used still succeeds.
+ */
+export function verifyEmail(token: string, signal?: AbortSignal): Promise<MessageResponse> {
+  return apiFetch('/auth/verify-email/', { query: { token }, signal })
+}

@@ -195,6 +195,18 @@
       "goToLogin": "Go to login"
     },
     "verify": {
+      "checkingTitle": "Checking your link",
+      "checkingDescription": "This only takes a moment.",
+      "checking": "Checking…",
+      "successTitle": "Your email is verified",
+      "successDescription": "Your account is ready. Log in to report issues and follow their progress.",
+      "invalidTitle": "This link has expired or isn't valid",
+      "invalidDescription": "Verification links work for 24 hours. Enter your email address and we'll send you a new one.",
+      "missingTitle": "This link is incomplete",
+      "missingDescription": "Open the link in your verification email again, or enter your email address to get a new one.",
+      "failedTitle": "We couldn't check your link",
+      "failedDescription": "Check your internet connection and try again.",
+      "retry": "Try again",
       "resendForm": "Resend verification email",
       "resend": "Resend verification email",
       "sending": "Sending…",
