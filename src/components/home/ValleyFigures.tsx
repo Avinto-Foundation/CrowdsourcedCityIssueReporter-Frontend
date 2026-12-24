@@ -24,11 +24,11 @@ async function loadFigures(signal: AbortSignal): Promise<Figures> {
   return { total, inProgress, resolved, municipalities }
 }
 
-// Being worked on and resolved carry the status colours (a lighter green, for the dark photo).
-const FIGURES: { key: keyof Figures; label: string; dot?: string }[] = [
+// All four look the same: status dots belong to status labels, where every status has one.
+const FIGURES: { key: keyof Figures; label: string }[] = [
   { key: 'total', label: 'home.figures.total' },
-  { key: 'inProgress', label: 'home.figures.inProgress', dot: 'bg-marigold' },
-  { key: 'resolved', label: 'home.figures.resolved', dot: 'bg-leaf-light' },
+  { key: 'inProgress', label: 'home.figures.inProgress' },
+  { key: 'resolved', label: 'home.figures.resolved' },
   { key: 'municipalities', label: 'home.figures.municipalities' },
 ]
 
@@ -42,15 +42,12 @@ export function ValleyFigures() {
     <div aria-busy={figures.status === 'loading'}>
       <h2 className="sr-only">{t('home.figures.heading')}</h2>
       <dl className="grid grid-cols-2 border-t border-white/20 lg:grid-cols-4">
-        {FIGURES.map(({ key, label, dot }, index) => (
+        {FIGURES.map(({ key, label }, index) => (
           <div
             key={key}
             className={`flex flex-col gap-1 py-gutter-lg ${index % 2 === 1 ? 'border-l border-white/20 pl-gutter-lg' : ''} ${index === 2 ? 'lg:border-l lg:border-white/20 lg:pl-gutter-lg' : ''} ${index >= 2 ? 'max-lg:border-t max-lg:border-white/20' : ''}`}
           >
-            <dt className="order-2 flex items-center gap-gutter-sm text-label-sm text-white/80">
-              {dot && <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />}
-              {t(label)}
-            </dt>
+            <dt className="order-2 text-label-sm text-white/80">{t(label)}</dt>
             <dd className="order-1 font-serif text-[34px] leading-[44px] font-extrabold text-white">
               {figures.status === 'success' ? formatNumber(figures.data[key], language) : '–'}
             </dd>

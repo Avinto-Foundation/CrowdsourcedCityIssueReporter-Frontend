@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -136,7 +135,6 @@ export function WardFinder() {
         {/* Lines up with the lists, below their labels (label 22px + 6px gap). */}
         <button type="submit" className={`${buttonClass()} w-full md:col-span-3 lg:col-span-1 lg:mt-7 lg:min-w-44`}>
           {t('home.finder.continue')}
-          <ArrowRight size={20} aria-hidden="true" />
         </button>
       </div>
 

@@ -1,4 +1,3 @@
-import { CircleCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -32,10 +31,9 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
           />
           <div className="flex flex-col gap-gutter-md">
             <p className="font-serif text-title-lg text-balance">{t('auth.shell.heading')}</p>
-            <ul className="flex flex-col gap-gutter-sm">
+            <ul className="divide-y divide-white/20 border-t border-white/20">
               {POINT_KEYS.map((key) => (
-                <li key={key} className="flex items-start gap-gutter-sm text-label-lg font-normal text-white/90">
-                  <CircleCheck size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-white" />
+                <li key={key} className="py-gutter-sm text-label-lg font-normal text-white/90">
                   {t(key)}
                 </li>
               ))}

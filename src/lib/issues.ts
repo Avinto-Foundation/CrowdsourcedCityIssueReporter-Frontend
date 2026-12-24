@@ -28,11 +28,31 @@ export async function countIssues(filters: IssueListFilters = {}, signal?: Abort
   return page.count
 }
 
-/** Count public issues in any of the given statuses. */
-export async function countIssuesInStatuses(statuses: IssueStatus[], signal?: AbortSignal): Promise<number> {
-  const counts = await Promise.all(statuses.map((status) => countIssues({ status }, signal)))
+/** Count public issues in any of the given statuses, within the other filters. */
+export async function countIssuesInStatuses(
+  statuses: IssueStatus[],
+  signal?: AbortSignal,
+  filters: Omit<IssueListFilters, 'status'> = {},
+): Promise<number> {
+  const counts = await Promise.all(statuses.map((status) => countIssues({ ...filters, status }, signal)))
 
   return counts.reduce((total, count) => total + count, 0)
+}
+
+export interface CategoryCounts {
+  total: number
+  /** Assigned or in progress. */
+  inProgress: number
+}
+
+/** How many public reports a category has, and how many are being worked on. */
+export async function countCategoryIssues(category: number, signal?: AbortSignal): Promise<CategoryCounts> {
+  const [total, inProgress] = await Promise.all([
+    countIssues({ category }, signal),
+    countIssuesInStatuses(['Assigned', 'In Progress'], signal, { category }),
+  ])
+
+  return { total, inProgress }
 }
 
 /** List the photos attached to an issue. */

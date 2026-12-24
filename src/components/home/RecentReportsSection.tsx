@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -139,9 +138,8 @@ export function RecentReportsSection() {
                     number: formatNumber(Math.min(issues.data.results.length, RECENT_COUNT), language),
                   })}
                 </p>
-                <Link to={browseLink} className={`${textLinkClass} inline-flex items-center gap-gutter-xs`}>
+                <Link to={browseLink} className={textLinkClass}>
                   {t('home.recent.viewAll')}
-                  <ArrowRight size={18} aria-hidden="true" />
                 </Link>
               </div>
             </>
