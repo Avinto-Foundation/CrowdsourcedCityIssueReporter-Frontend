@@ -23,7 +23,8 @@ import { ErrorMessage } from '../components/forms/ErrorMessage'
 
 type FormValues = RegistrationData
 
-const FIELD_ORDER = ['full_name', 'username', 'email', 'phone_number', 'preferred_language', 'password', 'password_confirm'] as const
+// Same order as the fields on the page, so focus goes to the first one with an error.
+const FIELD_ORDER = ['full_name', 'email', 'username', 'phone_number', 'password', 'password_confirm', 'preferred_language'] as const
 
 /** Check the form before sending it. Returns one message per invalid field. */
 function validate(values: FormValues, t: TFunction): FieldErrors {
