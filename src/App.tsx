@@ -4,10 +4,12 @@ import { Layout } from './components/layout/Layout'
 import { PreferencesProvider } from './lib/preferences'
 import { SessionProvider } from './lib/session'
 import { ComingSoonPage } from './pages/ComingSoonPage'
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
 
 export default function App() {
@@ -22,7 +24,8 @@ export default function App() {
             <Route path="issues/:issueId" element={<ComingSoonPage />} />
             <Route path="map" element={<ComingSoonPage />} />
             <Route path="report" element={<ComingSoonPage />} />
-            <Route path="forgot-password" element={<ComingSoonPage />} />
+            <Route path="forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="reset-password" element={<ResetPasswordPage />} />
             <Route path="login" element={<LoginPage />} />
             <Route path="register" element={<RegisterPage />} />
             <Route path="verify-email" element={<VerifyEmailPage />} />

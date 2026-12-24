@@ -78,3 +78,30 @@ export function resendVerification(email: string): Promise<MessageResponse> {
 export function verifyEmail(token: string, signal?: AbortSignal): Promise<MessageResponse> {
   return apiFetch('/auth/verify-email/', { query: { token }, signal })
 }
+
+/**
+ * Ask for a password reset link by email. The backend gives the same answer
+ * whether or not an account uses the address.
+ */
+export function requestPasswordReset(email: string): Promise<MessageResponse> {
+  return apiFetch('/auth/password-reset/', { method: 'POST', body: { email } })
+}
+
+export interface PasswordResetData {
+  /** `uid` and `token` come from the reset link in the email. */
+  uid: string
+  token: string
+  new_password: string
+  confirm_new_password: string
+}
+
+/**
+ * Choose a new password with the uid and token from the reset link. On
+ * success the backend logs the account out everywhere. Throws an ApiError
+ * with status 400 for an invalid, expired or used link (under `detail`) or a
+ * rejected password (under the field name).
+ */
+export function confirmPasswordReset(data: PasswordResetData): Promise<MessageResponse> {
+  return apiFetch('/auth/password-reset/confirm/', { method: 'POST', body: data })
+}
+

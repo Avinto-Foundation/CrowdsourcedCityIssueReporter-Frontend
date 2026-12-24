@@ -20,7 +20,7 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
   [/^This password is too common/, 'auth.errors.passwordTooCommon'],
   [/^This password is entirely numeric/, 'auth.errors.passwordNumeric'],
   [/^The password is too similar/, 'auth.errors.passwordTooSimilar'],
-  [/^Passwords do not match/, 'auth.errors.passwordMismatch'],
+  [/^(New p|P)asswords do not match/, 'auth.errors.passwordMismatch'],
   [/^This field (is required|may not be blank)/, 'auth.errors.required'],
   [/^Ensure this field has no more than/, 'auth.errors.tooLong'],
   [/^Please verify your email address/, 'auth.errors.unverified'],

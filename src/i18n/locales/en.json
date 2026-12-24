@@ -164,7 +164,9 @@
       "username": "Username",
       "email": "Email address",
       "phone": "Phone number",
-      "language": "Preferred language"
+      "language": "Preferred language",
+      "newPassword": "New password",
+      "confirmNewPassword": "Confirm new password"
     },
     "hints": {
       "username": "Letters, numbers and @ . + - _ only.",
@@ -180,6 +182,31 @@
       "submitting": "Logging in…",
       "noAccount": "New to Civic Valley?",
       "registerLink": "Create an account"
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "description": "Enter the email address for your account and we'll send you a link to choose a new password.",
+      "submit": "Send reset link",
+      "submitting": "Sending…",
+      "sentTitle": "Check your email",
+      "sentDescription": "If an account uses {{email}}, we've sent it a link to choose a new password. The link works for 1 hour and only once.",
+      "noEmail": "Didn't get the email? Check your spam folder, or send it again.",
+      "sendAgain": "Send it again",
+      "remembered": "Remembered it?",
+      "loginLink": "Log in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "description": "After you change it, you'll be logged out on all your devices.",
+      "submit": "Change password",
+      "submitting": "Changing password…",
+      "successTitle": "Your password has been changed",
+      "successDescription": "You've been logged out on all your devices. Log in with your new password.",
+      "invalidTitle": "This link has expired or was already used",
+      "invalidDescription": "Password reset links work for 1 hour and only once. Ask for a new one.",
+      "missingTitle": "This link is incomplete",
+      "missingDescription": "Open the link in your password reset email again, or ask for a new one.",
+      "newLink": "Get a new link"
     },
     "register": {
       "title": "Create an account",
