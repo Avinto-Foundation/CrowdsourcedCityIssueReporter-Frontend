@@ -21,7 +21,7 @@ function mockLogin(answer: LoginAnswer) {
 }
 
 async function fillAndSubmit(loginName: string, password: string) {
-  const user = userEvent.setup()
+  const user = userEvent.setup({ delay: null })
   if (loginName) await user.type(screen.getByLabelText('Email or username'), loginName)
   if (password) await user.type(screen.getByLabelText('Password'), password)
   await user.click(screen.getByRole('button', { name: 'Log in' }))
@@ -142,7 +142,7 @@ describe('LoginPage', () => {
   it('shows the password when asked', async () => {
     mockLogin(() => ({}))
     renderApp('/login')
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
 
     await user.type(screen.getByLabelText('Password'), 'secret')
     const toggle = screen.getByRole('button', { name: 'Show Password' })
@@ -160,6 +160,13 @@ describe('LoginPage', () => {
     renderApp('/login')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Together for a Better Kathmandu Valley.' })).toBeInTheDocument()
+  })
+
+  it('keeps the side illustration hidden from screen readers', () => {
+    mockLogin(() => ({}))
+    renderApp('/login')
+
+    expect(screen.queryByRole('img', { name: /Illustration of the Kathmandu Valley/ })).not.toBeInTheDocument()
   })
 
   it('links to registration and password recovery', () => {

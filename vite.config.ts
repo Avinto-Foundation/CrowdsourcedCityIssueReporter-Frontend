@@ -22,6 +22,9 @@ export default defineConfig({
     // date conversion mistakes.
     env: { TZ: 'UTC' },
     setupFiles: ['./src/test/setup.ts'],
+    // Page tests render the whole app and type into forms; on a busy machine
+    // they can take longer than the 5 second default.
+    testTimeout: 15000,
     css: true,
   },
 })

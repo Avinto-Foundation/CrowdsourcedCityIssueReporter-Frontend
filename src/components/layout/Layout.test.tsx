@@ -142,7 +142,7 @@ describe('Layout account links', () => {
       return guestAuth(url) ?? page([])
     })
     renderLayout()
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     const header = screen.getByRole('banner')
 
     const [logout] = await within(header).findAllByRole('button', { name: 'Log out' })

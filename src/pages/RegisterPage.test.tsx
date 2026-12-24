@@ -53,7 +53,7 @@ describe('RegisterPage', () => {
   it('checks every required field before sending anything', async () => {
     const sent = mockRegister(created)
     renderApp('/register')
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
 
     await submit(user)
 
@@ -77,7 +77,7 @@ describe('RegisterPage', () => {
   ])('rejects %s', async (_case, details, label, message) => {
     const sent = mockRegister(created)
     renderApp('/register')
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
 
     await fillForm(user, details)
     await submit(user)
@@ -90,7 +90,7 @@ describe('RegisterPage', () => {
   it('creates the account and explains the verification email', async () => {
     const sent = mockRegister(created)
     renderApp('/register')
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
 
     await fillForm(user, { fullName: '  Sita Shrestha ', email: ' sita@example.com ', phone: '9841234567' })
     await submit(user)
@@ -112,7 +112,7 @@ describe('RegisterPage', () => {
   it('can resend the verification email after registering', async () => {
     const sent = mockRegister(created)
     renderApp('/register')
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
 
     await fillForm(user)
     await submit(user)
@@ -125,7 +125,7 @@ describe('RegisterPage', () => {
   it('sends the chosen preferred language', async () => {
     const sent = mockRegister(created)
     renderApp('/register')
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
 
     const languages = screen.getByRole('group', { name: 'Preferred language' })
     expect(within(languages).getByRole('radio', { name: 'English' })).toBeChecked()
@@ -143,7 +143,7 @@ describe('RegisterPage', () => {
       email: ['An account with this email already exists.'],
     }))
     renderApp('/register')
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
 
     await fillForm(user)
     await submit(user)
@@ -157,7 +157,7 @@ describe('RegisterPage', () => {
     await i18n.changeLanguage('ne')
     mockRegister(() => jsonResponse(400, { password: ['This password is too common.'] }))
     renderApp('/register')
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
 
     await user.type(screen.getByLabelText('पूरा नाम'), 'सीता श्रेष्ठ')
     await user.type(screen.getByLabelText('प्रयोगकर्ता नाम'), 'sita')
@@ -173,7 +173,7 @@ describe('RegisterPage', () => {
   it('explains a server failure', async () => {
     mockRegister(() => jsonResponse(500, { detail: 'Server error.' }))
     renderApp('/register')
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
 
     await fillForm(user)
     await submit(user)
