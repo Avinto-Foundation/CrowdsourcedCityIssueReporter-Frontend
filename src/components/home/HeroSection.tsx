@@ -3,33 +3,30 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import heroImage from '../../assets/hero-kathmandu-street.webp'
-import { usePreferences } from '../../lib/preferences'
+
+const DISTRICT_KEYS = ['kathmandu', 'lalitpur', 'bhaktapur'] as const
 
 /** Homepage introduction with the two main actions and the valley photograph. */
 export function HeroSection() {
-  const { t, i18n } = useTranslation()
-  const { language } = usePreferences()
-  // The design shows the headline in both languages: the other one sits below.
-  const otherLanguage = language === 'en' ? 'ne' : 'en'
-  const otherTitle = i18n.getFixedT(otherLanguage)('home.hero.title')
+  const { t } = useTranslation()
 
   return (
     <section aria-labelledby="hero-heading" className="border-b border-neutral-border py-10 sm:py-14 lg:py-section">
       <div className="mx-auto max-w-7xl px-gutter-md sm:px-page-margin">
         <div className="grid grid-cols-1 items-center gap-gutter-xl lg:grid-cols-12 lg:gap-12">
           <div className="flex flex-col gap-gutter-md lg:col-span-6">
-            <div className="inline-flex items-center gap-gutter-sm self-start rounded-base border border-neutral-border bg-white px-3 py-1.5">
-              <span className="h-2 w-2 rounded-full bg-muted-sage" aria-hidden="true" />
-              <span className="text-label-sm text-warm-taupe">{t('home.hero.scope')}</span>
-            </div>
+            <ul aria-label={t('home.hero.supportedDistricts')} className="flex flex-wrap items-center gap-gutter-sm">
+              {DISTRICT_KEYS.map((key) => (
+                <li key={key} className="inline-flex items-center gap-2 rounded-base border border-neutral-border bg-white px-3 py-1.5">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-muted-sage" aria-hidden="true" />
+                  <span className="text-label-sm text-warm-taupe">{t(`districts.${key}`)}</span>
+                </li>
+              ))}
+            </ul>
 
             <h1 id="hero-heading" className="text-display-lg-mobile text-balance text-main-text lg:text-display-lg">
               {t('home.hero.title')}
             </h1>
-
-            <p lang={otherLanguage} className="border-l-2 border-clay-beige py-0.5 pl-3 text-title-lg text-terracotta-deep">
-              {otherTitle}
-            </p>
 
             <p className="max-w-prose text-body-lg text-pretty text-warm-taupe">{t('home.hero.subtitle')}</p>
             <p className="text-label-lg text-main-text">{t('home.hero.tagline')}</p>

@@ -1,7 +1,7 @@
 import { CategoriesSection } from '../components/home/CategoriesSection'
 import { HeroSection } from '../components/home/HeroSection'
+import { ExploreCommunitySection } from '../components/home/ExploreCommunitySection'
 import { HowItWorksSection } from '../components/home/HowItWorksSection'
-import { MapSection } from '../components/home/MapSection'
 import { RecentReportsSection } from '../components/home/RecentReportsSection'
 import { StatsSection } from '../components/home/StatsSection'
 
@@ -12,7 +12,7 @@ export function HomePage() {
       <HeroSection />
       <StatsSection />
       <RecentReportsSection />
-      <MapSection />
+      <ExploreCommunitySection />
       <HowItWorksSection />
       <CategoriesSection />
     </>
