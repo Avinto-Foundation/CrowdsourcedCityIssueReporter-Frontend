@@ -23,6 +23,12 @@ function mockBackend() {
     const params = url.searchParams
 
     if (path === '/api/issues/') {
+      if (params.has('category')) {
+        // Water Supply (2) has 5 reports: 1 assigned and 2 in progress. Road Damage (1) has none.
+        const counts: Record<string, number> = { Assigned: 1, 'In Progress': 2 }
+        if (params.get('category') !== '2') return page([], 0)
+        return page([], params.has('status') ? (counts[params.get('status')!] ?? 0) : 5)
+      }
       if (params.has('status')) return page([], STATUS_COUNTS[params.get('status') as IssueStatus] ?? 0)
       const district = params.get('district')
       if (district === '1') return page([recentIssues[0]], 7)
@@ -225,6 +231,8 @@ describe('HomePage', () => {
     // The steps are an ordered list, so their order is announced as well as shown.
     expect(within(steps).getByRole('list').tagName).toBe('OL')
     expect(within(steps).getAllByRole('listitem')).toHaveLength(names.length)
+    // Each step is numbered, 1 to 6.
+    within(steps).getAllByRole('listitem').forEach((step, index) => expect(step).toHaveTextContent(String(index + 1)))
     expect(within(steps).getByText('The issue is given to the team responsible for that ward.')).toBeInTheDocument()
   })
 
@@ -235,6 +243,18 @@ describe('HomePage', () => {
     const category = (await screen.findByRole('heading', { name: 'Water Supply' })).closest('a')!
     expect(category).toHaveAttribute('href', '/issues?category=2')
     expect(within(category).getByText('Leaking pipes')).toBeInTheDocument()
+  })
+
+  it('shows how many reports each category has and how many are being worked on', async () => {
+    mockBackend()
+    renderHome()
+
+    const water = (await screen.findByRole('heading', { name: 'Water Supply' })).closest('a')!
+    expect(await within(water).findByText('5 reports')).toBeInTheDocument()
+    expect(within(water).getByText('3 being worked on')).toBeInTheDocument()
+
+    const road = screen.getByRole('heading', { name: 'Road Damage' }).closest('a')!
+    expect(await within(road).findByText('0 reports')).toBeInTheDocument()
   })
 
   it('switches everything to Nepali with Nepali digits and BS dates', async () => {

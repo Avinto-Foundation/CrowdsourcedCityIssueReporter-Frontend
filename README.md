@@ -55,7 +55,7 @@ src/
 │   ├── auth/        # Login and register page frame, resend verification email
 │   ├── forms/       # Text, password and drop-down fields, error and form messages, submit button
 │   ├── home/        # Homepage sections, including the ward finder and the report register
-│   ├── issues/      # Issue cards, status badges, status colours and icons
+│   ├── issues/      # Issue cards, status badges and status colours
 │   ├── layout/      # Header, footer, navigation, account links, language and calendar switches
 │   └── ui/          # Shared buttons, links and the homepage section frame
 ├── assets/          # Hero photograph (WebP, two sizes)
@@ -81,7 +81,7 @@ The look is calm and public-service first, with the valley itself as the one str
   Text colours meet WCAG AA contrast (at least 4.5:1) on their backgrounds; white text on the photo sits on a dark shade.
 - **Type:** Martel (serif, Latin and Devanagari) for page and section headings, the figures and the logo; Mukta for everything else. Both are self-hosted and cover English and Nepali. Buttons, links and headings use sentence case.
 - **Layout:** the homepage hero carries the headline, the "Where is the problem?" ward finder and the live figures on the photo. Below it, the report register and the categories use the same card (one rounded box with shared dividers), the report steps are one connected track, and the footer is dark to close the page.
-- **Icons:** lucide line icons, only for things you read or click. Each status keeps the same icon and colour everywhere (`src/components/issues/statusIcons.ts`).
+- **Icons:** lucide line icons only where they do a job: form controls (drop-down arrow, show password), the loader, the menu button, the warning icon on every error, and the arrow on a card that opens. No decorative icons: categories show live report counts, the report steps are numbered in their status colours (`STATUS_PILL` in `src/components/issues/statusStyles.ts`), and buttons and links carry no arrows.
 - **Shape:** buttons and inputs use `rounded-sm` (4px), cards and panels use `rounded-lg` (8px), and status labels and icon circles are fully rounded.
 - **Bilingual details:** the logo shows the name in both scripts, as on public signs in Nepal, and reports show a register number, like an entry in a ward office register.
 - **Shared pieces:** `ButtonLink`, `buttonClass` and `textLinkClass` (`src/components/ui/`) for every button and link; `Section` for the heading and spacing of each homepage section; `TextField`, `PasswordField` and `SelectField` for form fields, and `ErrorMessage` for every error (`src/components/forms/`); `StatusBadge` and `statusStyles.ts` for status colours.

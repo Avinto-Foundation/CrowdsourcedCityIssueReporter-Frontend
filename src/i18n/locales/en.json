@@ -106,7 +106,10 @@
       "heading": "What you can report",
       "description": "Choose one of these when you submit a report, or open one to see the issues in it.",
       "empty": "No categories have been set up yet.",
-      "error": "Categories could not be loaded. Please try again later."
+      "error": "Categories could not be loaded. Please try again later.",
+      "reports_one": "{{number}} report",
+      "reports_other": "{{number}} reports",
+      "inProgress": "{{number}} being worked on"
     },
     "finder": {
       "heading": "Where is the problem?",

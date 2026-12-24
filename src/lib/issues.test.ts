@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { mockApi, page } from '../test/mockApi'
 import {
+  countCategoryIssues,
   countIssues,
   countIssuesInStatuses,
   countMunicipalities,
@@ -40,6 +41,21 @@ describe('issue API calls', () => {
 
     await expect(countIssuesInStatuses(['Resolved', 'Closed'])).resolves.toBe(7)
     expect(requested(fetchMock)).toEqual(['/api/issues/?status=Resolved', '/api/issues/?status=Closed'])
+  })
+
+  it("counts a category's reports and those being worked on", async () => {
+    const counts: Record<string, number> = { Assigned: 1, 'In Progress': 2 }
+    const fetchMock = mockApi((url) => {
+      const status = url.searchParams.get('status')
+      return page([], status ? counts[status] : 6)
+    })
+
+    await expect(countCategoryIssues(3)).resolves.toEqual({ total: 6, inProgress: 3 })
+    expect(requested(fetchMock)).toEqual([
+      '/api/issues/?category=3',
+      '/api/issues/?category=3&status=Assigned',
+      '/api/issues/?category=3&status=In+Progress',
+    ])
   })
 
   it('lists the photos of an issue and builds their image URLs', async () => {
