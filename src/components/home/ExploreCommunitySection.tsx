@@ -51,19 +51,20 @@ export function ExploreCommunitySection() {
           <p className="text-body-md text-pretty text-warm-taupe">{t('home.community.description')}</p>
         </div>
 
-        <ul className="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-3">
+        {/* One column on phones, wide side-by-side cards on tablets, three columns from laptop width. */}
+        <ul className="grid grid-cols-1 items-stretch gap-gutter-lg lg:grid-cols-3">
           {DISTRICTS.map(({ key, name, photo }) => (
             <li key={key}>
               <Link
                 to={districtLink(name)}
-                className="group flex h-full flex-col gap-gutter-md rounded-md border border-neutral-border bg-warm-ivory p-gutter-md transition-colors duration-150 hover:border-terracotta"
+                className="group flex h-full flex-col gap-gutter-md rounded-md border border-neutral-border bg-warm-ivory p-gutter-md transition-colors duration-150 hover:border-terracotta sm:flex-row sm:gap-gutter-lg lg:flex-col lg:gap-gutter-md"
               >
-                <div className="aspect-[16/9] w-full overflow-hidden rounded-sm bg-neutral-subtle">
+                <div className="aspect-[16/9] w-full shrink-0 overflow-hidden rounded-sm bg-neutral-subtle sm:w-2/5 lg:w-full">
                   <img
                     src={photo}
                     alt={t(`home.community.${key}Alt`)}
                     width={800}
-                    height={597}
+                    height={450}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />

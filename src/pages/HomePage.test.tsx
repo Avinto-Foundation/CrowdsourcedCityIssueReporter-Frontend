@@ -113,7 +113,7 @@ describe('HomePage', () => {
     expect(card('Kathmandu')).toHaveAttribute('href', '/issues?district=1')
     expect(card('Bhaktapur')).toHaveAttribute('href', '/issues?district=5')
     expect(within(card('Lalitpur')).getByText('Patan neighbourhoods, stone spouts, and southern valley wards.')).toBeInTheDocument()
-    expect(within(card('Lalitpur')).getByRole('img')).toHaveAccessibleName('Lalitpur Patan courtyard with traditional red brick facades, stone water spout, and greenery')
+    expect(within(card('Lalitpur')).getByRole('img')).toHaveAccessibleName('Carved wooden temple with stone lion guardians in Patan Durbar Square, Lalitpur')
     expect(screen.getByRole('heading', { name: 'One valley. Three districts. One community.' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Explore All Issues' })).toHaveAttribute('href', '/issues')
   })

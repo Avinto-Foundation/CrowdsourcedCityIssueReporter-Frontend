@@ -19,7 +19,7 @@ export function HowItWorksSection() {
           <p className="text-body-md text-pretty text-warm-taupe">{t('home.how.description')}</p>
         </div>
 
-        <ol className="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-3">
+        <ol className="grid grid-cols-1 items-stretch gap-gutter-lg lg:grid-cols-3">
           {STEPS.map(({ key, icon: Icon, iconClass }) => (
             <li key={key} className="flex h-full flex-col gap-gutter-md rounded-md border border-neutral-border bg-white p-gutter-lg">
               <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-base ${iconClass}`}>

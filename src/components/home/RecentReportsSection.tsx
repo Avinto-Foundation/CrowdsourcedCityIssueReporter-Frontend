@@ -28,7 +28,7 @@ export function RecentReportsSection() {
         </div>
 
         {issues.status === 'loading' && (
-          <div className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-2 xl:grid-cols-4">
             {Array.from({ length: RECENT_COUNT }, (_, index) => (
               <div key={index} className="h-80 animate-pulse rounded-md border border-neutral-border bg-white motion-reduce:animate-none" />
             ))}
@@ -45,7 +45,7 @@ export function RecentReportsSection() {
         )}
 
         {issues.status === 'success' && issues.data.results.length > 0 && (
-          <ul className="grid grid-cols-1 items-stretch gap-gutter-lg sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-1 items-stretch gap-gutter-lg sm:grid-cols-2 xl:grid-cols-4">
             {issues.data.results.slice(0, RECENT_COUNT).map((issue) => (
               <li key={issue.id}>
                 <IssueCard issue={issue} />
