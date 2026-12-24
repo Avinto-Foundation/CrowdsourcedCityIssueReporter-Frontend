@@ -72,13 +72,13 @@ The interface follows the Civic Valley homepage design made in Google Stitch. It
 
 ## Image Credits
 
-All photos are real photographs from the [WordPress.org Photo Directory](https://wordpress.org/photos/), where every photo is released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (no copyright, free to use without attribution). They were cropped and converted to WebP for the site. No AI-generated images are used.
+All photos are real photographs from the [WordPress.org Photo Directory](https://wordpress.org/photos/), where every photo is released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (no copyright, free to use without attribution). They were cropped and converted to WebP for the site, and the three district photos were given the same brightness and colour balance so they match. No AI-generated images are used.
 
 | File | Shows | Source |
 | --- | --- | --- |
-| `src/assets/hero-stone-spout.webp` | Stone water spouts (dhunge dhara), Kathmandu Valley | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/62868db7f9/) |
-| `src/assets/district-kathmandu.webp` | Kathmandu Durbar Square | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/4806998475/) |
-| `src/assets/district-lalitpur.webp` | Patan Durbar Square, Lalitpur | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/77664dfd78/) |
+| `src/assets/hero-kathmandu-valley.webp` | Kathmandu Valley seen from above | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/81665c1c21/) |
+| `src/assets/district-kathmandu.webp` | Kasthamandap, Kathmandu Durbar Square | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/34765961e4/) |
+| `src/assets/district-lalitpur.webp` | Patan Museum, Patan Durbar Square, Lalitpur | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/20664cb676/) |
 | `src/assets/district-bhaktapur.webp` | Bhaktapur Durbar Square | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/9967ef601e/) |
 
 When adding images, use your own photos or ones with a CC0 or public domain licence, and add them to this table.
