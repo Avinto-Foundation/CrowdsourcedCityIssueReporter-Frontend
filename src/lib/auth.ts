@@ -1,0 +1,71 @@
+import { apiFetch, resetCsrfToken } from './api'
+import type { Language } from './dates'
+
+/** The logged-in user, as returned by login and the profile endpoint. */
+export interface AuthUser {
+  id: number
+  username: string
+  full_name: string
+  email: string
+  /** Only included in the login response; the profile endpoint leaves it out. */
+  role?: string
+  preferred_language: Language
+}
+
+export interface RegistrationData {
+  username: string
+  full_name: string
+  email: string
+  phone_number: string
+  preferred_language: Language
+  password: string
+  password_confirm: string
+}
+
+interface MessageResponse {
+  message: string
+}
+
+/**
+ * Create an account. The backend sends a verification email; the user cannot
+ * log in until the link in it has been opened.
+ */
+export function register(data: RegistrationData): Promise<MessageResponse & { user: AuthUser }> {
+  return apiFetch('/auth/register/', { method: 'POST', body: data })
+}
+
+/**
+ * Log in with an email address or username. On success the backend sets the
+ * login cookies. An unverified account is refused with status 403.
+ */
+export async function login(loginName: string, password: string): Promise<AuthUser> {
+  const response = await apiFetch<MessageResponse & { user: AuthUser }>('/auth/login/', {
+    method: 'POST',
+    body: { login: loginName, password },
+  })
+
+  return response.user
+}
+
+/** Log out and clear the login cookies. */
+export async function logout(): Promise<void> {
+  try {
+    await apiFetch('/auth/logout/', { method: 'POST' })
+  } finally {
+    // Django gives a new CSRF token after the session changes.
+    resetCsrfToken()
+  }
+}
+
+/** The logged-in user's profile. Throws an ApiError with status 401 for guests. */
+export function getProfile(signal?: AbortSignal): Promise<AuthUser> {
+  return apiFetch('/auth/profile/', { signal })
+}
+
+/**
+ * Send the verification email again. The backend gives the same answer
+ * whether or not an unverified account exists for the address.
+ */
+export function resendVerification(email: string): Promise<MessageResponse> {
+  return apiFetch('/auth/resend-verification/', { method: 'POST', body: { email } })
+}

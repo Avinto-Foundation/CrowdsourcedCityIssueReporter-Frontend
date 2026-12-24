@@ -15,7 +15,9 @@
     "report": "Report an Issue",
     "reportShort": "Report Issue",
     "openMenu": "Open navigation menu",
-    "closeMenu": "Close navigation menu"
+    "closeMenu": "Close navigation menu",
+    "logout": "Log out",
+    "signedInAs": "Signed in as"
   },
   "language": {
     "label": "Language",
@@ -129,5 +131,86 @@
     "title": "Page not found",
     "message": "The page you are looking for does not exist.",
     "home": "Go to the home page"
+  },
+  "form": {
+    "optional": "(optional)",
+    "showPassword": "Show {{field}}"
+  },
+  "auth": {
+    "shell": {
+      "label": "About Civic Valley",
+      "heading": "Help make your neighbourhood better.",
+      "pointReport": "Report road, water, waste and streetlight problems with photos",
+      "pointFollow": "Follow each report until the municipality fixes it",
+      "pointVote": "Support reports from your neighbours so urgent issues get noticed"
+    },
+    "fields": {
+      "login": "Email or username",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "fullName": "Full name",
+      "username": "Username",
+      "email": "Email address",
+      "phone": "Phone number",
+      "language": "Preferred language"
+    },
+    "hints": {
+      "username": "Letters, numbers and @ . + - _ only.",
+      "phone": "For example 98XXXXXXXX.",
+      "email": "We'll send a link to verify this address.",
+      "password": "At least 8 characters, not only numbers."
+    },
+    "login": {
+      "title": "Log in",
+      "description": "Welcome back. Log in to report issues and follow their progress.",
+      "forgot": "Forgot your password?",
+      "submit": "Log in",
+      "submitting": "Logging in…",
+      "noAccount": "New to Civic Valley?",
+      "registerLink": "Create an account"
+    },
+    "register": {
+      "title": "Create an account",
+      "description": "Join Civic Valley to report issues in your ward and follow how they are resolved.",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "successTitle": "Check your email",
+      "successDescription": "We've sent a verification link to {{email}}.",
+      "successNote": "Open the link within 24 hours to activate your account, then log in.",
+      "noEmail": "Didn't get the email? Check your spam folder or send it again.",
+      "goToLogin": "Go to login"
+    },
+    "verify": {
+      "resendForm": "Resend verification email",
+      "resend": "Resend verification email",
+      "sending": "Sending…",
+      "sent": "If that email belongs to an unverified account, a new verification link is on its way."
+    },
+    "errors": {
+      "loginRequired": "Enter your email address or username.",
+      "passwordRequired": "Enter your password.",
+      "fullNameRequired": "Enter your full name.",
+      "usernameRequired": "Choose a username.",
+      "emailRequired": "Enter your email address.",
+      "confirmRequired": "Enter your password again.",
+      "invalidCredentials": "The email, username or password is incorrect.",
+      "usernameTaken": "This username is already taken.",
+      "emailTaken": "An account with this email address already exists.",
+      "usernameInvalid": "Use only letters, numbers and @ . + - _ in your username.",
+      "emailInvalid": "Enter a valid email address, like name@example.com.",
+      "phoneInvalid": "Enter a valid phone number using digits only.",
+      "passwordTooShort": "Your password must be at least 8 characters.",
+      "passwordTooCommon": "This password is too common. Choose a less predictable one.",
+      "passwordNumeric": "Your password cannot be only numbers.",
+      "passwordTooSimilar": "Your password is too similar to your name, username or email.",
+      "passwordMismatch": "The passwords do not match.",
+      "required": "This field is required.",
+      "tooLong": "This is too long.",
+      "unverified": "Please verify your email address before logging in. Check your inbox for the link we sent.",
+      "network": "We couldn't reach Civic Valley. Check your connection and try again.",
+      "server": "Something went wrong on our side. Please try again in a moment."
+    }
   }
 }

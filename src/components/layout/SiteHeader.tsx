@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router'
 
+import { AccountLinks } from './AccountLinks'
 import { LogoMark } from './Logo'
 import { NAV_LINKS } from './navLinks'
 import { CalendarToggle, LanguageToggle } from './PreferenceToggles'
@@ -17,7 +18,7 @@ function mobileLinkClass({ isActive }: { isActive: boolean }) {
   return `py-2 text-label-lg ${isActive ? 'text-terracotta-deep' : 'text-main-text'}`
 }
 
-/** Sticky site header with navigation, preferences and the report button. */
+/** Sticky site header with navigation, preferences, account links and the report button. */
 export function SiteHeader() {
   const { t } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -42,9 +43,7 @@ export function SiteHeader() {
         <div className="hidden items-center gap-gutter-md lg:flex">
           <LanguageToggle />
           <CalendarToggle />
-          <Link to="/login" className="px-2 py-2 text-label-lg text-main-text transition-colors duration-150 hover:text-terracotta-deep">
-            {t('nav.login')}
-          </Link>
+          <AccountLinks />
           <Link to="/report" className="inline-flex items-center justify-center gap-gutter-sm rounded-base bg-terracotta-deep px-gutter-lg py-2.5 text-label-lg text-white transition-colors duration-150 hover:bg-main-text">
             {t('nav.report')}
           </Link>
@@ -79,9 +78,7 @@ export function SiteHeader() {
               <LanguageToggle />
               <CalendarToggle />
             </div>
-            <Link to="/login" onClick={closeMenu} className="py-2 text-label-lg text-main-text">
-              {t('nav.login')}
-            </Link>
+            <AccountLinks onNavigate={closeMenu} />
           </div>
         </nav>
       </div>

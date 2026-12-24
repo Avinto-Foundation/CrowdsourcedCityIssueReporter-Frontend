@@ -53,13 +53,15 @@ Copy `.env.example` to `.env` only if you need to change the defaults:
 src/
 ├── assets/          # Images bundled with the app
 ├── components/
+│   ├── auth/        # Login and register page frame, resend verification email
+│   ├── forms/       # Text and password fields, form messages, submit button
 │   ├── home/        # Homepage sections
 │   ├── issues/      # Issue cards and status badges
-│   └── layout/      # Header, footer, navigation, language and calendar switches
+│   └── layout/      # Header, footer, navigation, account links, language and calendar switches
 ├── i18n/            # i18next setup and English/Nepali translations
-├── lib/             # API client, backend calls, types, dates, preferences
+├── lib/             # API client, backend calls, session, form validation, types, dates, preferences
 ├── pages/           # Route pages
-├── test/            # Test setup and API mocks
+├── test/            # Test setup, API mocks and an app renderer
 ├── App.tsx          # Routes
 └── main.tsx         # Entry point
 ```
@@ -72,6 +74,8 @@ The interface follows the Civic Valley homepage design made in Google Stitch. It
 
 - **API calls** go through `apiFetch` in `src/lib/api.ts`. It sends cookies, adds the CSRF token to POST, PUT, PATCH and DELETE requests, refreshes an expired login once, retries GET requests that cannot connect, and throws an `ApiError` with the response status and body. Calls for each part of the backend live in their own module, such as `src/lib/issues.ts`, and components load data with the `useAsync` hook.
 - **Accessibility**: pages keep the skip link, landmarks and heading order from the layout; buttons that toggle show their state with `aria-pressed` or `aria-expanded`; decorative images and icons are hidden from screen readers.
+- **Login state**: `SessionProvider` in `src/lib/session.tsx` asks the backend for the profile when the app starts and keeps the logged-in user. Use `useSession()` to read `user` (null for guests) and `ready`, and call `signIn` after a successful login or `signOut` to log out. Account calls are in `src/lib/auth.ts`. To send a guest to the login page and back, link to `/login` with `state={{ from: '/the-page' }}`.
+- **Forms** use `TextField` and `PasswordField` from `src/components/forms/`, which link each error and hint to its input. Check the form before sending it (rules in `src/lib/validation.ts`), move focus to the first field with an error (`focusFirstError`), and turn backend errors into field messages with `errorsFromRequest` from `src/lib/formErrors.ts`, which also translates known backend messages into Nepali.
 - **Dates**: the API returns UTC timestamps. Show them with `formatDate` from `src/lib/dates.ts`, which uses Nepal Time and the user's calendar choice (Bikram Sambat by default, or AD). Send dates to the API as Nepal Time `YYYY-MM-DD`, for example from `nepalToday()`.
 - **Text**: every visible string comes from `src/i18n/locales/en.json` and `ne.json`; add keys to both files.
 - **Preferences**: the interface language and calendar are saved on the device.
