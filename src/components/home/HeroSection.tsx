@@ -2,7 +2,7 @@ import { MapPinPlus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import heroImage from '../../assets/hero-stone-spout.webp'
+import heroImage from '../../assets/hero-kathmandu-valley.webp'
 
 const DISTRICT_KEYS = ['kathmandu', 'lalitpur', 'bhaktapur'] as const
 

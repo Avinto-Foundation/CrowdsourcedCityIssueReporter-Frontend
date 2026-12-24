@@ -2,7 +2,7 @@ import { CircleCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import heroImage from '../../assets/hero-stone-spout.webp'
+import heroImage from '../../assets/hero-kathmandu-valley.webp'
 
 interface AuthShellProps {
   title: string
