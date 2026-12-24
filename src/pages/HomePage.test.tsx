@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
@@ -10,7 +10,6 @@ import { HomePage } from './HomePage'
 import { CalendarToggle, LanguageToggle } from '../components/layout/PreferenceToggles'
 
 const STATUS_COUNTS: Partial<Record<IssueStatus, number>> = { Resolved: 2, Closed: 1, Assigned: 1, 'In Progress': 2 }
-const DISTRICT_COUNTS: Record<string, number> = { '1': 5, '4': 1, '5': 0 }
 
 const recentIssues = [
   makeIssue({ id: 1, title: 'Damaged road near New Baneshwor', status: 'In Progress' }),
@@ -25,7 +24,6 @@ function mockBackend() {
 
     if (path === '/api/issues/') {
       if (params.has('status')) return page([], STATUS_COUNTS[params.get('status') as IssueStatus] ?? 0)
-      if (params.has('district')) return page([], DISTRICT_COUNTS[params.get('district')!])
       return page(recentIssues, 9)
     }
     if (path === '/api/issues/1/images/') {
@@ -67,12 +65,14 @@ function stat(label: string) {
 }
 
 describe('HomePage', () => {
-  it('shows the hero with both main actions', () => {
+  it('shows the hero with the three districts and both main actions', () => {
     mockBackend()
     renderHome()
 
     expect(screen.getByRole('heading', { level: 1, name: 'Together for a Better Kathmandu Valley.' })).toBeInTheDocument()
-    expect(screen.getByText('मिलेर बनाऔं राम्रो काठमाडौं उपत्यका।')).toHaveAttribute('lang', 'ne')
+    const districts = screen.getByRole('list', { name: 'Supported districts' })
+    expect(within(districts).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Kathmandu', 'Lalitpur', 'Bhaktapur'])
+    expect(screen.queryByText('मिलेर बनाऔं राम्रो काठमाडौं उपत्यका।')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Report an Issue' })).toHaveAttribute('href', '/report')
     expect(screen.getByRole('link', { name: 'Explore Reported Issues' })).toHaveAttribute('href', '/issues')
   })
@@ -103,14 +103,19 @@ describe('HomePage', () => {
     expect(await within(second).findByText('No photo yet')).toBeInTheDocument()
   })
 
-  it('shows issue counts per district and links to the map', async () => {
+  it('has a card for each district linking to its issues', async () => {
     mockBackend()
     renderHome()
 
-    expect(await screen.findByText('5 issues')).toBeInTheDocument()
-    expect(screen.getByText('1 issue')).toBeInTheDocument()
-    expect(screen.getByText('0 issues')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Explore Interactive Map' })).toHaveAttribute('href', '/map')
+    const card = (name: string) => screen.getByRole('heading', { level: 3, name }).closest('a')!
+
+    await waitFor(() => expect(card('Lalitpur')).toHaveAttribute('href', '/issues?district=4'))
+    expect(card('Kathmandu')).toHaveAttribute('href', '/issues?district=1')
+    expect(card('Bhaktapur')).toHaveAttribute('href', '/issues?district=5')
+    expect(within(card('Lalitpur')).getByText('Patan neighbourhoods, stone spouts, and southern valley wards.')).toBeInTheDocument()
+    expect(within(card('Lalitpur')).getByRole('img')).toHaveAccessibleName('Lalitpur Patan courtyard with traditional red brick facades, stone water spout, and greenery')
+    expect(screen.getByRole('heading', { name: 'One valley. Three districts. One community.' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Explore All Issues' })).toHaveAttribute('href', '/issues')
   })
 
   it('lists the categories from the backend', async () => {
@@ -135,6 +140,7 @@ describe('HomePage', () => {
     expect(within(card).getByText('वडा नं. १०')).toBeInTheDocument()
     expect(within(card).getByText('२६ मंसिर २०८३')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'खानेपानी' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'एक उपत्यका। तीन जिल्ला। एक समुदाय।' })).toBeInTheDocument()
   })
 
   it('shows AD dates when the calendar is switched', async () => {
@@ -164,5 +170,6 @@ describe('HomePage', () => {
     expect(await screen.findByText('Recent reports could not be loaded. Please try again later.')).toBeInTheDocument()
     expect(await screen.findByText('Categories could not be loaded. Please try again later.')).toBeInTheDocument()
     expect(within(stat('Total Issues Reported')).getByText('—')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Kathmandu' }).closest('a')).toHaveAttribute('href', '/issues')
   })
 })

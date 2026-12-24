@@ -29,6 +29,11 @@
     "BSLong": "Bikram Sambat",
     "ADLong": "Gregorian (AD)"
   },
+  "districts": {
+    "kathmandu": "Kathmandu",
+    "lalitpur": "Lalitpur",
+    "bhaktapur": "Bhaktapur"
+  },
   "status": {
     "Submitted": "Submitted",
     "Under Review": "Under Review",
@@ -46,7 +51,6 @@
   },
   "home": {
     "hero": {
-      "scope": "Kathmandu · Lalitpur · Bhaktapur",
       "title": "Together for a Better Kathmandu Valley.",
       "subtitle": "Help improve our communities by reporting local problems and tracking the progress of public issues across Kathmandu, Lalitpur and Bhaktapur.",
       "tagline": "Report local issues. Track progress. Improve your community.",
@@ -54,7 +58,8 @@
       "explore": "Explore Reported Issues",
       "imageAlt": "Quiet Kathmandu Valley neighbourhood street with traditional red brick facades, carved timber windows, and stone paving in morning light",
       "caption": "Kathmandu Valley neighbourhood",
-      "captionTag": "Civic Infrastructure"
+      "captionTag": "Civic Infrastructure",
+      "supportedDistricts": "Supported districts"
     },
     "stats": {
       "heading": "Valley Activity Snapshot",
@@ -77,13 +82,19 @@
       "emptyAction": "Be the first to report one",
       "error": "Recent reports could not be loaded. Please try again later."
     },
-    "map": {
-      "heading": "Explore Issues Across Kathmandu Valley",
-      "description": "See what has been reported in your neighbourhood, what is under review and what has recently been resolved.",
-      "issueCount_one": "{{formatted}} issue",
-      "issueCount_other": "{{formatted}} issues",
-      "explore": "Explore Interactive Map",
-      "illustrationNote": "Illustration only. The interactive map shows each reported issue on OpenStreetMap."
+    "community": {
+      "heading": "Explore Your Community",
+      "description": "Select a district to browse neighbourhood issues, track municipal progress, and see what residents are reporting across Kathmandu Valley.",
+      "kathmanduText": "Metropolitan streets, heritage wards, and core urban corridors.",
+      "lalitpurText": "Patan neighbourhoods, stone spouts, and southern valley wards.",
+      "bhaktapurText": "Historic brick-paved squares, Thimi corridors, and eastern wards.",
+      "kathmanduAlt": "Kathmandu neighbourhood street with traditional red brick architecture and carved timber windows",
+      "lalitpurAlt": "Lalitpur Patan courtyard with traditional red brick facades, stone water spout, and greenery",
+      "bhaktapurAlt": "Bhaktapur residential lane with traditional terracotta brick paving and timber eaves",
+      "exploreDistrict": "Explore District",
+      "bannerHeading": "One valley. Three districts. One community.",
+      "bannerText": "Discover civic issues across the entire Kathmandu Valley.",
+      "exploreAll": "Explore All Issues"
     },
     "how": {
       "heading": "How It Works",

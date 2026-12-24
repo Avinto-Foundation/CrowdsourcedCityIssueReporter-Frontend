@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { listIssues } from '../../lib/issues'
-import { usePreferences } from '../../lib/preferences'
 import { useAsync } from '../../lib/useAsync'
 import { IssueCard } from '../issues/IssueCard'
 
@@ -11,20 +10,15 @@ const RECENT_COUNT = 4
 
 /** The four most recently reported public issues. */
 export function RecentReportsSection() {
-  const { t, i18n } = useTranslation()
-  const { language } = usePreferences()
+  const { t } = useTranslation()
   const issues = useAsync((signal) => listIssues({}, signal))
-  const otherLanguage = language === 'en' ? 'ne' : 'en'
 
   return (
     <section id="recent-reports" aria-labelledby="recent-heading" aria-busy={issues.status === 'loading'} className="py-12 sm:py-section">
       <div className="mx-auto max-w-7xl px-gutter-md sm:px-page-margin">
         <div className="mb-gutter-xl flex flex-col justify-between gap-gutter-md sm:flex-row sm:items-end">
           <div className="flex flex-col gap-gutter-xs">
-            <div className="flex flex-wrap items-baseline gap-gutter-sm">
-              <h2 id="recent-heading" className="text-headline-lg text-balance text-main-text">{t('home.recent.heading')}</h2>
-              <span lang={otherLanguage} className="text-body-md text-warm-taupe">{i18n.getFixedT(otherLanguage)('home.recent.heading')}</span>
-            </div>
+            <h2 id="recent-heading" className="text-headline-lg text-balance text-main-text">{t('home.recent.heading')}</h2>
             <p className="max-w-prose text-body-md text-pretty text-warm-taupe">{t('home.recent.description')}</p>
           </div>
           <Link to="/issues" className="inline-flex shrink-0 items-center gap-1.5 text-label-lg text-terracotta-deep transition-colors duration-150 hover:text-main-text">
