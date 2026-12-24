@@ -2,7 +2,7 @@ import { MapPinPlus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import heroImage from '../../assets/hero-kathmandu-street.webp'
+import heroImage from '../../assets/hero-stone-spout.webp'
 
 const DISTRICT_KEYS = ['kathmandu', 'lalitpur', 'bhaktapur'] as const
 
@@ -44,7 +44,7 @@ export function HeroSection() {
 
           <div className="lg:col-span-6">
             <figure className="rounded-lg border border-neutral-border bg-white p-2.5">
-              <img src={heroImage} alt={t('home.hero.imageAlt')} width={1200} height={896} className="aspect-[4/3] w-full rounded-base object-cover" />
+              <img src={heroImage} alt={t('home.hero.imageAlt')} width={1200} height={900} className="aspect-[4/3] w-full rounded-base object-cover" />
               <figcaption className="flex items-center justify-between gap-gutter-sm px-2 pt-3 pb-1">
                 <span className="text-label-sm text-main-text">{t('home.hero.caption')}</span>
                 <span className="text-label-sm text-warm-taupe">{t('home.hero.captionTag')}</span>

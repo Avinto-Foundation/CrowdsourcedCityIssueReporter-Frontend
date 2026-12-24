@@ -70,6 +70,19 @@ src/
 
 The interface follows the Civic Valley homepage design made in Google Stitch. Its colours, type sizes, spacing and corner radii are defined as Tailwind tokens in `src/index.css`, so components use the design's names, for example `bg-warm-ivory`, `text-terracotta-deep`, `text-headline-lg`, `p-gutter-lg` and `rounded-base`. Text colours on their backgrounds meet WCAG AA contrast (at least 4.5:1).
 
+## Image Credits
+
+All photos are real photographs from the [WordPress.org Photo Directory](https://wordpress.org/photos/), where every photo is released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (no copyright, free to use without attribution). They were cropped and converted to WebP for the site. No AI-generated images are used.
+
+| File | Shows | Source |
+| --- | --- | --- |
+| `src/assets/hero-stone-spout.webp` | Stone water spouts (dhunge dhara), Kathmandu Valley | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/62868db7f9/) |
+| `src/assets/district-kathmandu.webp` | Kathmandu Durbar Square | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/4806998475/) |
+| `src/assets/district-lalitpur.webp` | Patan Durbar Square, Lalitpur | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/77664dfd78/) |
+| `src/assets/district-bhaktapur.webp` | Bhaktapur Durbar Square | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/9967ef601e/) |
+
+When adding images, use your own photos or ones with a CC0 or public domain licence, and add them to this table.
+
 ## Conventions
 
 - **API calls** go through `apiFetch` in `src/lib/api.ts`. It sends cookies, adds the CSRF token to POST, PUT, PATCH and DELETE requests, refreshes an expired login once, retries GET requests that cannot connect, and throws an `ApiError` with the response status and body. Calls for each part of the backend live in their own module, such as `src/lib/issues.ts`, and components load data with the `useAsync` hook.
