@@ -19,7 +19,7 @@ describe('App routes', () => {
   it('shows the homepage at /', () => {
     renderAt('/')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Together for a Better Kathmandu Valley.' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Report what needs fixing in your neighbourhood.' })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
   })
 

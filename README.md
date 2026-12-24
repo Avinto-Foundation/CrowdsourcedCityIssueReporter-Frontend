@@ -10,7 +10,7 @@ The API is provided by [CrowdsourcedCityIssueReporter-Backend](https://github.co
 - Vite
 - React Router
 - Tailwind CSS, with the Civic Valley design tokens
-- Manrope and Noto Sans Devanagari fonts (self-hosted), lucide icons
+- Martel and Mukta fonts (self-hosted, Latin and Devanagari), lucide icons
 - i18next (English and Nepali)
 - nepali-date-converter (Bikram Sambat dates)
 - Vitest and Testing Library
@@ -51,13 +51,14 @@ Copy `.env.example` to `.env` only if you need to change the defaults:
 
 ```text
 src/
-├── assets/          # Images bundled with the app
 ├── components/
 │   ├── auth/        # Login and register page frame, resend verification email
-│   ├── forms/       # Text and password fields, form messages, submit button
-│   ├── home/        # Homepage sections
-│   ├── issues/      # Issue cards and status badges
-│   └── layout/      # Header, footer, navigation, account links, language and calendar switches
+│   ├── forms/       # Text, password and drop-down fields, error and form messages, submit button
+│   ├── home/        # Homepage sections, including the ward finder and the report register
+│   ├── issues/      # Issue cards, status badges, status colours and icons
+│   ├── layout/      # Header, footer, navigation, account links, language and calendar switches
+│   └── ui/          # Shared buttons, links and the homepage section frame
+├── assets/          # Hero photograph (WebP, two sizes)
 ├── i18n/            # i18next setup and English/Nepali translations
 ├── lib/             # API client, backend calls, session, form validation, types, dates, preferences
 ├── pages/           # Route pages
@@ -68,21 +69,28 @@ src/
 
 ## Design
 
-The interface follows the Civic Valley homepage design made in Google Stitch. Its colours, type sizes, spacing and corner radii are defined as Tailwind tokens in `src/index.css`, so components use the design's names, for example `bg-warm-ivory`, `text-terracotta-deep`, `text-headline-lg`, `p-gutter-lg` and `rounded-base`. Text colours on their backgrounds meet WCAG AA contrast (at least 4.5:1).
+The look is calm and public-service first, with the valley itself as the one strong image: a photograph of Patan Durbar Square opens the homepage and frames the login and register pages. Colours, type sizes, spacing and corner radii are Tailwind tokens in `src/index.css`. Use their names in components, for example `bg-paper`, `text-ink`, `text-teal`, `bg-brick`, `font-serif`, `text-headline-lg` and `rounded-lg`, rather than raw colour values.
 
-## Image Credits
+- **Colour:** each colour has one job.
+  - Deep teal (`teal`, `#0F5C63`): headings, links, and whatever is selected (the current page, the language and calendar switches, the register's district tabs). The dark footer uses `teal-deep`.
+  - Newar brick red (`brick`, `#B4472C`), the colour of the valley's brick houses and temples: main actions only, such as "Report an issue" and "Continue", with white text.
+  - Wine red (`wine`, `#9F1D2A`): errors only, always with a warning icon, so an error never looks like a brick button and never relies on colour alone.
+  - Marigold, iris and leaf: issue status only.
+  - Charcoal and cool greys for text (`ink`, `body`, `muted`) and white and light grey backgrounds (`surface`, `paper`, `subtle`, `line`).
 
-The Kathmandu Valley illustration on the homepage and the login and register pages is drawn as SVG code in `src/components/illustrations/ValleyIllustration.tsx`.
+  Text colours meet WCAG AA contrast (at least 4.5:1) on their backgrounds; white text on the photo sits on a dark shade.
+- **Type:** Martel (serif, Latin and Devanagari) for page and section headings, the figures and the logo; Mukta for everything else. Both are self-hosted and cover English and Nepali. Buttons, links and headings use sentence case.
+- **Layout:** the homepage hero carries the headline, the "Where is the problem?" ward finder and the live figures on the photo. Below it, the report register and the categories use the same card (one rounded box with shared dividers), the report steps are one connected track, and the footer is dark to close the page.
+- **Icons:** lucide line icons, only for things you read or click. Each status keeps the same icon and colour everywhere (`src/components/issues/statusIcons.ts`).
+- **Shape:** buttons and inputs use `rounded-sm` (4px), cards and panels use `rounded-lg` (8px), and status labels and icon circles are fully rounded.
+- **Bilingual details:** the logo shows the name in both scripts, as on public signs in Nepal, and reports show a register number, like an entry in a ward office register.
+- **Shared pieces:** `ButtonLink`, `buttonClass` and `textLinkClass` (`src/components/ui/`) for every button and link; `Section` for the heading and spacing of each homepage section; `TextField`, `PasswordField` and `SelectField` for form fields, and `ErrorMessage` for every error (`src/components/forms/`); `StatusBadge` and `statusStyles.ts` for status colours.
 
-The district photos are real photographs from the [WordPress.org Photo Directory](https://wordpress.org/photos/), where every photo is released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (no copyright, free to use without attribution). They were cropped, converted to WebP and given the same brightness and colour balance so they match.
+### Images
 
-| File | Shows | Source |
-| --- | --- | --- |
-| `src/assets/district-kathmandu.webp` | Kasthamandap, Kathmandu Durbar Square | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/34765961e4/) |
-| `src/assets/district-lalitpur.webp` | Patan Museum, Patan Durbar Square, Lalitpur | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/20664cb676/) |
-| `src/assets/district-bhaktapur.webp` | Bhaktapur Durbar Square | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/9967ef601e/) |
+- **Hero photo:** "The Patan Durbar Square" by Volker Meyer, from [Pexels](https://www.pexels.com/photo/the-patan-durbar-square-12857684/), used under the [Pexels licence](https://www.pexels.com/license/) (free to use, no permission needed). Resized to WebP in `src/assets/patan-durbar-square-1280.webp` and `-2400.webp`.
 
-When adding images, use your own photos or ones with a CC0 or public domain licence, and add them to this table.
+When adding images, use your own photos or ones whose licence allows use without permission (CC0, public domain, Pexels or Unsplash), and list them here with their source.
 
 ## Conventions
 

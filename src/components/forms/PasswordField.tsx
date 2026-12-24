@@ -19,7 +19,7 @@ export function PasswordField(props: Omit<TextFieldProps, 'type' | 'trailing'>) 
           aria-label={t('form.showPassword', { field: props.label })}
           aria-pressed={visible}
           onClick={() => setVisible((current) => !current)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-base text-warm-taupe transition-colors duration-150 hover:bg-neutral-subtle hover:text-main-text"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-sm text-muted transition-colors duration-150 hover:bg-subtle hover:text-ink"
         >
           {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
         </button>

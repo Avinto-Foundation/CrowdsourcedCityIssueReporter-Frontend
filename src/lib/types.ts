@@ -75,3 +75,15 @@ export interface District {
   district_name: string
   district_name_ne: string
 }
+
+export interface Municipality {
+  id: number
+  district: number
+  district_name: string
+  district_name_ne: string
+  municipality_name: string
+  municipality_name_ne: string
+}
+
+/** A ward as the geography endpoint returns it. */
+export type Ward = WardDetails

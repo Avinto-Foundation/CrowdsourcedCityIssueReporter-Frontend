@@ -49,11 +49,11 @@ describe('LoginPage', () => {
 
     await fillAndSubmit('  sita@example.com ', 'valley-pass-2026')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Together for a Better Kathmandu Valley.' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Report what needs fixing in your neighbourhood.' })).toBeInTheDocument()
     const header = screen.getByRole('banner')
     expect(within(header).getAllByText('Sita Shrestha')[0]).toBeInTheDocument()
     expect(within(header).getAllByRole('button', { name: 'Log out' })[0]).toBeInTheDocument()
-    expect(within(header).queryByRole('link', { name: 'Login' })).not.toBeInTheDocument()
+    expect(within(header).queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
     expect(sent.find((entry) => entry.path === '/api/auth/login/')?.request.body).toEqual({ login: 'sita@example.com', password: 'valley-pass-2026' })
   })
 
@@ -72,7 +72,7 @@ describe('LoginPage', () => {
 
     await fillAndSubmit('sita', 'valley-pass-2026')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Together for a Better Kathmandu Valley.' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Report what needs fixing in your neighbourhood.' })).toBeInTheDocument()
   })
 
   it('switches to the language the user chose when registering', async () => {
@@ -159,7 +159,7 @@ describe('LoginPage', () => {
     mockApi((url) => (url.pathname === '/api/auth/profile/' ? makeUser() : guestAuth(url) ?? page([])))
     renderApp('/login')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Together for a Better Kathmandu Valley.' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Report what needs fixing in your neighbourhood.' })).toBeInTheDocument()
   })
 
   it('keeps the side illustration hidden from screen readers', () => {

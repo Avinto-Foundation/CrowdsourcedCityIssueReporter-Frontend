@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
 import { PreferencesProvider } from '../lib/preferences'
@@ -24,13 +24,27 @@ function mockBackend() {
 
     if (path === '/api/issues/') {
       if (params.has('status')) return page([], STATUS_COUNTS[params.get('status') as IssueStatus] ?? 0)
+      const district = params.get('district')
+      if (district === '1') return page([recentIssues[0]], 7)
+      if (district === '4') return page([recentIssues[1]], 2)
+      if (district === '5') return page([], 0)
       return page(recentIssues, 9)
     }
     if (path === '/api/issues/1/images/') {
       return page([{ id: 30, issue: 1, uploaded_by: 4, file_name: 'road.jpg', content_type: 'image/jpeg', image_type: 'Reporter', uploaded_at: '2026-12-12T06:00:00Z' }])
     }
     if (path.endsWith('/images/')) return page([])
-    if (path === '/api/geography/municipalities/') return page([], 21)
+    if (path === '/api/geography/municipalities/') {
+      if (params.get('district_id') === '4') {
+        // Two pages, to check that every page is loaded.
+        if (params.get('page') === '2') return page([municipality(41, 'Godawari Municipality', 'गोदावरी नगरपालिका')])
+        return { ...page([municipality(40, 'Lalitpur Metropolitan City', 'ललितपुर महानगरपालिका')], 2), next: 'http://localhost/api/geography/municipalities/?page=2' }
+      }
+      return page([], 21)
+    }
+    if (path === '/api/geography/wards/' && params.get('municipality_id') === '40') {
+      return page([ward(400, 1), ward(401, 2)])
+    }
     if (path === '/api/geography/districts/') {
       return page([
         { id: 1, district_name: 'Kathmandu', district_name_ne: 'काठमाडौं' },
@@ -48,81 +62,170 @@ function mockBackend() {
   })
 }
 
+function municipality(id: number, name: string, nameNe: string) {
+  return { id, district: 4, district_name: 'Lalitpur', district_name_ne: 'ललितपुर', municipality_name: name, municipality_name_ne: nameNe }
+}
+
+function ward(id: number, number: number) {
+  return { id, ward_number: number, municipality: 40, municipality_name: 'Lalitpur Metropolitan City', municipality_name_ne: 'ललितपुर महानगरपालिका', district: 4, district_name: 'Lalitpur', district_name_ne: 'ललितपुर' }
+}
+
+/** Stands in for the report page, showing the address it was opened with. */
+function ReportPageStub() {
+  const location = useLocation()
+  return <p>Report page {location.search}</p>
+}
+
 function renderHome() {
   return render(
     <MemoryRouter>
       <PreferencesProvider>
         <LanguageToggle />
         <CalendarToggle />
-        <HomePage />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/report" element={<ReportPageStub />} />
+        </Routes>
       </PreferencesProvider>
     </MemoryRouter>,
   )
 }
 
-function stat(label: string) {
-  return screen.getByText(label).closest('div')!.parentElement!
+/** The figure shown beside a label in the row of valley figures. */
+function figure(label: string) {
+  return screen.getByText(label).closest('div')!
+}
+
+/** The register row for a report, found by its title link. */
+async function registerRow(title: string) {
+  return (await screen.findByRole('link', { name: title })).closest('tr')!
 }
 
 describe('HomePage', () => {
-  it('shows the hero with the three districts and both main actions', () => {
+  it('shows the hero with a link to browse issues', () => {
     mockBackend()
     renderHome()
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Together for a Better Kathmandu Valley.' })).toBeInTheDocument()
-    const districts = screen.getByRole('list', { name: 'Supported districts' })
-    expect(within(districts).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Kathmandu', 'Lalitpur', 'Bhaktapur'])
-    expect(screen.queryByText('मिलेर बनाऔं राम्रो काठमाडौं उपत्यका।')).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Report an Issue' })).toHaveAttribute('href', '/report')
-    expect(screen.getByRole('link', { name: 'Explore Reported Issues' })).toHaveAttribute('href', '/issues')
+    expect(screen.getByRole('heading', { level: 1, name: 'Report what needs fixing in your neighbourhood.' })).toBeInTheDocument()
+    expect(screen.queryByText('आफ्नो टोलमा सुधार गर्नुपर्ने कुरा रिपोर्ट गर्नुहोस्।')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Browse all issues' })).toHaveAttribute('href', '/issues')
   })
 
-  it('describes the valley illustration for screen readers', () => {
+  it('starts a report by asking for the district, municipality and ward', async () => {
     mockBackend()
     renderHome()
+    const user = userEvent.setup({ delay: null })
+    const finder = screen.getByRole('form', { name: 'Where is the problem?' })
+    const municipalityList = within(finder).getByLabelText('Municipality')
+    const wardList = within(finder).getByLabelText('Ward')
 
-    expect(screen.getByRole('img', { name: /^Illustration of the Kathmandu Valley/ })).toBeInTheDocument()
+    expect(municipalityList).toBeDisabled()
+    expect(wardList).toBeDisabled()
+
+    await user.selectOptions(await within(finder).findByLabelText('District'), await screen.findByRole('option', { name: 'Lalitpur' }))
+    expect(municipalityList).toBeEnabled()
+    // Both pages of municipalities are listed.
+    await user.selectOptions(municipalityList, await screen.findByRole('option', { name: 'Lalitpur Metropolitan City' }))
+    expect(screen.getByRole('option', { name: 'Godawari Municipality' })).toBeInTheDocument()
+
+    await user.selectOptions(wardList, await screen.findByRole('option', { name: 'Ward 2' }))
+    await user.click(within(finder).getByRole('button', { name: 'Continue' }))
+
+    expect(await screen.findByText('Report page ?ward=401')).toBeInTheDocument()
+  })
+
+  it('points to the first missing place when continuing too early', async () => {
+    mockBackend()
+    renderHome()
+    const user = userEvent.setup({ delay: null })
+    const finder = screen.getByRole('form', { name: 'Where is the problem?' })
+
+    await user.click(within(finder).getByRole('button', { name: 'Continue' }))
+
+    const districtList = within(finder).getByLabelText('District')
+    expect(districtList).toHaveAccessibleDescription('Choose the district.')
+    expect(districtList).toHaveAttribute('aria-invalid', 'true')
+    expect(districtList).toHaveFocus()
+    expect(screen.queryByText(/Report page/)).not.toBeInTheDocument()
+
+    await user.selectOptions(districtList, await screen.findByRole('option', { name: 'Lalitpur' }))
+    await user.click(within(finder).getByRole('button', { name: 'Continue' }))
+    expect(within(finder).getByLabelText('Municipality')).toHaveAccessibleDescription('Choose the municipality.')
+  })
+
+  it('clears the municipality and ward when the district changes', async () => {
+    mockBackend()
+    renderHome()
+    const user = userEvent.setup({ delay: null })
+    const finder = screen.getByRole('form', { name: 'Where is the problem?' })
+    const districtList = await within(finder).findByLabelText('District')
+
+    await user.selectOptions(districtList, await screen.findByRole('option', { name: 'Lalitpur' }))
+    await user.selectOptions(within(finder).getByLabelText('Municipality'), await screen.findByRole('option', { name: 'Lalitpur Metropolitan City' }))
+    await user.selectOptions(districtList, 'Kathmandu')
+
+    expect(within(finder).getByLabelText('Municipality')).toHaveValue('')
+    expect(within(finder).getByLabelText('Ward')).toBeDisabled()
   })
 
   it('shows live figures from the backend', async () => {
     mockBackend()
     renderHome()
 
-    expect(await within(stat('Total Issues Reported')).findByText('9')).toBeInTheDocument()
-    expect(within(stat('Issues Resolved')).getByText('3')).toBeInTheDocument()
-    expect(within(stat('Issues In Progress')).getByText('3')).toBeInTheDocument()
-    expect(within(stat('Municipalities Covered')).getByText('21')).toBeInTheDocument()
+    expect(await within(figure('Issues reported')).findByText('9')).toBeInTheDocument()
+    expect(within(figure('Being worked on')).getByText('3')).toBeInTheDocument()
+    expect(within(figure('Resolved or closed')).getByText('3')).toBeInTheDocument()
+    expect(within(figure('Municipalities covered')).getByText('21')).toBeInTheDocument()
   })
 
-  it('shows the latest reports with status, location, date and photo', async () => {
+  it('lists the latest reports in a public register', async () => {
     mockBackend()
     renderHome()
 
-    const card = (await screen.findByRole('heading', { name: 'Damaged road near New Baneshwor' })).closest('a')!
-    expect(card).toHaveAttribute('href', '/issues/1')
-    expect(within(card).getByText('In Progress')).toBeInTheDocument()
-    expect(within(card).getByText('Kathmandu · Kathmandu Metropolitan City')).toBeInTheDocument()
-    expect(within(card).getByText('Ward 10')).toBeInTheDocument()
-    expect(within(card).getByText('26 Mangsir 2083')).toBeInTheDocument()
-    expect(await within(card).findByRole('img')).toHaveAttribute('src', '/api/issues/images/30/')
+    const register = await screen.findByRole('table', { name: 'Latest reports, newest first' })
+    expect(within(register).getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['No.', 'Issue', 'Place', 'Reported', 'Status'])
 
-    const second = screen.getByRole('heading', { name: 'Waste in Lalitpur' }).closest('a')!
-    expect(await within(second).findByText('No photo yet')).toBeInTheDocument()
+    const row = await registerRow('Damaged road near New Baneshwor')
+    expect(within(row).getByRole('link', { name: 'Damaged road near New Baneshwor' })).toHaveAttribute('href', '/issues/1')
+    expect(within(row).getByText('No. 0001')).toBeInTheDocument()
+    expect(within(row).getByText('In Progress')).toBeInTheDocument()
+    expect(within(row).getByText('Kathmandu Metropolitan City, ward 10')).toBeInTheDocument()
+    expect(within(row).getByText('26 Mangsir 2083')).toBeInTheDocument()
+    expect(within(await registerRow('Waste in Lalitpur')).getByText('No. 0002')).toBeInTheDocument()
   })
 
-  it('has a card for each district linking to its issues', async () => {
+  it('narrows the register to one district', async () => {
+    mockBackend()
+    renderHome()
+    const user = userEvent.setup({ delay: null })
+    const filters = screen.getByRole('group', { name: 'Show reports from' })
+    await registerRow('Waste in Lalitpur')
+
+    expect(within(filters).getByRole('button', { name: 'All districts' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(within(filters).getByRole('button', { name: 'Lalitpur' }))
+
+    expect(within(filters).getByRole('button', { name: 'Lalitpur' })).toHaveAttribute('aria-pressed', 'true')
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Damaged road near New Baneshwor' })).not.toBeInTheDocument())
+    expect(screen.getByRole('link', { name: 'Waste in Lalitpur' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'See all issues' })).toHaveAttribute('href', '/issues?district=4')
+
+    await user.click(within(filters).getByRole('button', { name: 'Bhaktapur' }))
+    expect(await screen.findByText(/No issues have been reported in Bhaktapur yet\./)).toBeInTheDocument()
+  })
+
+  it('explains each step a report goes through', () => {
     mockBackend()
     renderHome()
 
-    const card = (name: string) => screen.getByRole('heading', { level: 3, name }).closest('a')!
-
-    await waitFor(() => expect(card('Lalitpur')).toHaveAttribute('href', '/issues?district=4'))
-    expect(card('Kathmandu')).toHaveAttribute('href', '/issues?district=1')
-    expect(card('Bhaktapur')).toHaveAttribute('href', '/issues?district=5')
-    expect(within(card('Lalitpur')).getByText('Patan neighbourhoods, stone spouts, and southern valley wards.')).toBeInTheDocument()
-    expect(within(card('Lalitpur')).getByRole('img')).toHaveAccessibleName('Patan Museum and temples beside a stone pond in Patan Durbar Square, Lalitpur')
-    expect(screen.getByRole('heading', { name: 'One valley. Three districts. One community.' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Explore All Issues' })).toHaveAttribute('href', '/issues')
+    const steps = screen.getByRole('heading', { name: 'What happens after you report' }).closest('section')!
+    const headings = within(steps).getAllByRole('heading', { level: 3 })
+    const names = ['Submitted', 'Under Review', 'Assigned', 'In Progress', 'Resolved', 'Closed']
+    expect(headings).toHaveLength(names.length)
+    headings.forEach((heading, index) => expect(heading).toHaveAccessibleName(names[index]))
+    // The steps are an ordered list, so their order is announced as well as shown.
+    expect(within(steps).getByRole('list').tagName).toBe('OL')
+    expect(within(steps).getAllByRole('listitem')).toHaveLength(names.length)
+    expect(within(steps).getByText('The issue is given to the team responsible for that ward.')).toBeInTheDocument()
   })
 
   it('lists the categories from the backend', async () => {
@@ -140,14 +243,16 @@ describe('HomePage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'नेपाली' }))
 
-    expect(screen.getByRole('heading', { level: 1, name: 'मिलेर बनाऔं राम्रो काठमाडौं उपत्यका।' })).toBeInTheDocument()
-    expect(await within(stat('समेटिएका नगरपालिका')).findByText('२१')).toBeInTheDocument()
-    const card = (await screen.findByRole('heading', { name: 'Damaged road near New Baneshwor' })).closest('a')!
-    expect(within(card).getByText('काम भइरहेको')).toBeInTheDocument()
-    expect(within(card).getByText('वडा नं. १०')).toBeInTheDocument()
-    expect(within(card).getByText('२६ मंसिर २०८३')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'आफ्नो टोलमा सुधार गर्नुपर्ने कुरा रिपोर्ट गर्नुहोस्।' })).toBeInTheDocument()
+    expect(screen.getByRole('form', { name: 'समस्या कहाँ छ?' })).toBeInTheDocument()
+    expect(await within(figure('समेटिएका नगरपालिका')).findByText('२१')).toBeInTheDocument()
+    const row = await registerRow('Damaged road near New Baneshwor')
+    expect(within(row).getByText('काम भइरहेको')).toBeInTheDocument()
+    expect(within(row).getByText('काठमाडौं महानगरपालिका, वडा नं. १०')).toBeInTheDocument()
+    expect(within(row).getByText('२६ मंसिर २०८३')).toBeInTheDocument()
+    expect(within(row).getByText('दर्ता नं. ०००१')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'खानेपानी' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'एक उपत्यका। तीन जिल्ला। एक समुदाय।' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'ललितपुर' })).toBeInTheDocument()
   })
 
   it('shows AD dates when the calendar is switched', async () => {
@@ -156,16 +261,15 @@ describe('HomePage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'AD' }))
 
-    const card = (await screen.findByRole('heading', { name: 'Damaged road near New Baneshwor' })).closest('a')!
-    expect(within(card).getByText('12 Dec 2026')).toBeInTheDocument()
+    expect(within(await registerRow('Damaged road near New Baneshwor')).getByText('12 Dec 2026')).toBeInTheDocument()
   })
 
   it('invites the first report when there are no issues', async () => {
     mockApi(() => page([]))
     renderHome()
 
-    expect(await screen.findByText('No issues have been reported yet.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Be the first to report one' })).toHaveAttribute('href', '/report')
+    expect(await screen.findByText(/No issues have been reported yet\./)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Report the first one' })).toHaveAttribute('href', '/report')
     expect(await screen.findByText('No categories have been set up yet.')).toBeInTheDocument()
   })
 
@@ -176,7 +280,7 @@ describe('HomePage', () => {
     expect(await screen.findByText('The figures are not available right now. Please try again later.')).toBeInTheDocument()
     expect(await screen.findByText('Recent reports could not be loaded. Please try again later.')).toBeInTheDocument()
     expect(await screen.findByText('Categories could not be loaded. Please try again later.')).toBeInTheDocument()
-    expect(within(stat('Total Issues Reported')).getByText('—')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 3, name: 'Kathmandu' }).closest('a')).toHaveAttribute('href', '/issues')
+    expect(await screen.findByText('The list of places could not be loaded. Please try again later.')).toBeInTheDocument()
+    expect(within(figure('Issues reported')).getByText('–')).toBeInTheDocument()
   })
 })

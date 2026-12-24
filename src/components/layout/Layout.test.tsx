@@ -43,10 +43,22 @@ describe('Layout', () => {
     renderLayout('/map')
 
     const nav = screen.getByRole('navigation', { name: 'Primary navigation' })
-    expect(within(nav).getByRole('link', { name: 'Explore Map' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: 'Explore map' })).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
-    expect(within(nav).getByRole('link', { name: 'About Us' })).toHaveAttribute('href', '/#how-it-works')
-    expect(screen.getAllByRole('link', { name: 'Report an Issue' })[0]).toHaveAttribute('href', '/report')
+    expect(within(nav).getByRole('link', { name: 'About us' })).toHaveAttribute('href', '/#how-it-works')
+    expect(screen.getAllByRole('link', { name: 'Report an issue' })[0]).toHaveAttribute('href', '/report')
+  })
+
+  it('shows the platform name in both scripts beside the logo', async () => {
+    renderLayout()
+    const home = screen.getAllByRole('link').find((link) => link.getAttribute('href') === '/')!
+
+    expect(home).toHaveTextContent('Civic Valley')
+    expect(within(home).getByText('सिभिक भ्याली')).toHaveAttribute('lang', 'ne')
+
+    const [group] = screen.getAllByRole('group', { name: 'Language' })
+    await userEvent.click(within(group).getByRole('button', { name: 'नेपाली' }))
+    expect(within(home).getByText('Civic Valley')).toHaveAttribute('lang', 'en')
   })
 
   it('switches language from the header and remembers it', async () => {
@@ -85,7 +97,7 @@ describe('Layout', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     const mobileNav = screen.getByRole('navigation', { name: 'Mobile navigation' })
 
-    await userEvent.click(within(mobileNav).getByRole('link', { name: 'Browse Issues' }))
+    await userEvent.click(within(mobileNav).getByRole('link', { name: 'Browse issues' }))
 
     expect(screen.queryByRole('navigation', { name: 'Mobile navigation' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveAttribute('aria-expanded', 'false')
@@ -95,7 +107,7 @@ describe('Layout', () => {
     renderLayout()
 
     const footer = screen.getByRole('navigation', { name: 'Footer navigation' })
-    expect(within(footer).getByRole('link', { name: 'Browse Issues' })).toHaveAttribute('href', '/issues')
+    expect(within(footer).getByRole('link', { name: 'Browse issues' })).toHaveAttribute('href', '/issues')
     expect(within(screen.getByRole('contentinfo')).getByText('Dates and times are shown in Nepal Time.')).toBeInTheDocument()
   })
 
@@ -115,7 +127,7 @@ describe('Layout account links', () => {
     renderLayout()
 
     const header = screen.getByRole('banner')
-    expect(await within(header).findAllByRole('link', { name: 'Login' })).not.toHaveLength(0)
+    expect(await within(header).findAllByRole('link', { name: 'Log in' })).not.toHaveLength(0)
     expect(within(header).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
   })
 
@@ -124,9 +136,9 @@ describe('Layout account links', () => {
     renderLayout()
     const header = screen.getByRole('banner')
 
-    expect(within(header).queryByRole('link', { name: 'Login' })).not.toBeInTheDocument()
+    expect(within(header).queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
     expect(await within(header).findAllByRole('button', { name: 'Log out' })).not.toHaveLength(0)
-    expect(within(header).queryByRole('link', { name: 'Login' })).not.toBeInTheDocument()
+    expect(within(header).queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
   })
 
   it('shows the logged-in user and logs out', async () => {
@@ -147,11 +159,11 @@ describe('Layout account links', () => {
 
     const [logout] = await within(header).findAllByRole('button', { name: 'Log out' })
     expect(within(header).getAllByText('Sita Shrestha')[0]).toBeInTheDocument()
-    expect(within(header).queryByRole('link', { name: 'Login' })).not.toBeInTheDocument()
+    expect(within(header).queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
 
     await user.click(logout)
 
-    expect(await within(header).findAllByRole('link', { name: 'Login' })).not.toHaveLength(0)
+    expect(await within(header).findAllByRole('link', { name: 'Log in' })).not.toHaveLength(0)
     expect(sent.find((entry) => entry.path === '/api/auth/logout/')?.request.method).toBe('POST')
   })
 })

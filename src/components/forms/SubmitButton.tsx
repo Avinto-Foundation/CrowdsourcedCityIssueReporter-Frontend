@@ -1,5 +1,6 @@
 import { LoaderCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { buttonClass } from '../ui/buttonStyles'
 
 interface SubmitButtonProps {
   busy: boolean
@@ -14,7 +15,7 @@ export function SubmitButton({ busy, busyLabel, children }: SubmitButtonProps) {
     <button
       type="submit"
       disabled={busy}
-      className="inline-flex w-full items-center justify-center gap-gutter-sm rounded-base bg-terracotta-deep px-gutter-lg py-3.5 text-label-lg text-white transition-colors duration-150 hover:bg-main-text disabled:cursor-wait disabled:opacity-80"
+      className={`${buttonClass()} w-full`}
     >
       {busy && <LoaderCircle size={18} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}
       {busy ? busyLabel : children}
