@@ -87,6 +87,19 @@ describe('RegisterPage', () => {
     expect(sent.some((entry) => entry.path === '/api/auth/register/')).toBe(false)
   })
 
+  it('moves focus to the first field with an error, in page order', async () => {
+    mockRegister(created)
+    renderApp('/register')
+    const user = userEvent.setup({ delay: null })
+
+    await fillForm(user, { username: 'sita shrestha', email: 'sita@example', password: 'short1' })
+    await submit(user)
+
+    expect(screen.getByLabelText('Email address')).toHaveFocus()
+    expect(screen.getByLabelText('Username')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true')
+  })
+
   it('creates the account and explains the verification email', async () => {
     const sent = mockRegister(created)
     renderApp('/register')
@@ -149,8 +162,9 @@ describe('RegisterPage', () => {
     await submit(user)
 
     expect(await screen.findByText('This username is already taken.')).toBeInTheDocument()
-    expect(screen.getByLabelText('Username')).toHaveFocus()
     expect(screen.getByLabelText('Email address')).toHaveAccessibleDescription('An account with this email address already exists.')
+    // Email address comes before Username on the page, so it gets the focus.
+    expect(screen.getByLabelText('Email address')).toHaveFocus()
   })
 
   it('shows backend errors in Nepali when the interface is in Nepali', async () => {
