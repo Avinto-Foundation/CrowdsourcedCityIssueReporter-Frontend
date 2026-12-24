@@ -76,6 +76,7 @@
       "showing_one": "Showing the latest report",
       "showing_other": "Showing the latest {{number}} reports",
       "all": "All districts",
+      "allShort": "All",
       "filterLabel": "Show reports from",
       "empty": "No issues have been reported yet.",
       "emptyDistrict": "No issues have been reported in {{district}} yet.",
