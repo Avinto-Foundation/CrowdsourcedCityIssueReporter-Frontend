@@ -72,11 +72,12 @@ The interface follows the Civic Valley homepage design made in Google Stitch. It
 
 ## Image Credits
 
-All photos are real photographs from the [WordPress.org Photo Directory](https://wordpress.org/photos/), where every photo is released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (no copyright, free to use without attribution). They were cropped and converted to WebP for the site, and the three district photos were given the same brightness and colour balance so they match. No AI-generated images are used.
+The Kathmandu Valley illustration on the homepage and the login and register pages is drawn as SVG code in `src/components/illustrations/ValleyIllustration.tsx`.
+
+The district photos are real photographs from the [WordPress.org Photo Directory](https://wordpress.org/photos/), where every photo is released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (no copyright, free to use without attribution). They were cropped, converted to WebP and given the same brightness and colour balance so they match.
 
 | File | Shows | Source |
 | --- | --- | --- |
-| `src/assets/hero-kathmandu-valley.webp` | Kathmandu Valley seen from above | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/81665c1c21/) |
 | `src/assets/district-kathmandu.webp` | Kasthamandap, Kathmandu Durbar Square | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/34765961e4/) |
 | `src/assets/district-lalitpur.webp` | Patan Museum, Patan Durbar Square, Lalitpur | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/20664cb676/) |
 | `src/assets/district-bhaktapur.webp` | Bhaktapur Durbar Square | [WordPress.org Photo Directory](https://wordpress.org/photos/photo/9967ef601e/) |

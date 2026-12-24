@@ -77,6 +77,13 @@ describe('HomePage', () => {
     expect(screen.getByRole('link', { name: 'Explore Reported Issues' })).toHaveAttribute('href', '/issues')
   })
 
+  it('describes the valley illustration for screen readers', () => {
+    mockBackend()
+    renderHome()
+
+    expect(screen.getByRole('img', { name: /^Illustration of the Kathmandu Valley/ })).toBeInTheDocument()
+  })
+
   it('shows live figures from the backend', async () => {
     mockBackend()
     renderHome()

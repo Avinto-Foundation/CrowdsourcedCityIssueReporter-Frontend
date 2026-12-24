@@ -2,7 +2,7 @@ import { CircleCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import heroImage from '../../assets/hero-kathmandu-valley.webp'
+import { ValleyIllustration } from '../illustrations/ValleyIllustration'
 
 interface AuthShellProps {
   title: string
@@ -23,8 +23,8 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
     <div className="mx-auto max-w-6xl px-gutter-md py-12 sm:px-page-margin lg:py-section">
       <div className="grid overflow-hidden rounded-lg border border-neutral-border bg-white lg:grid-cols-2">
         <aside className="relative hidden flex-col justify-end lg:flex" aria-label={t('auth.shell.label')}>
-          <img src={heroImage} alt="" width={1200} height={900} className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-main-text/85 via-main-text/40 to-transparent" aria-hidden="true" />
+          <ValleyIllustration fit="slice" className="absolute inset-0 h-full w-full" />
+          <div className="absolute inset-0 bg-gradient-to-t from-main-text/90 via-main-text/50 via-35% to-transparent to-60%" aria-hidden="true" />
           <div className="relative flex flex-col gap-gutter-md p-gutter-xl text-white">
             <p className="text-headline-md text-balance">{t('auth.shell.heading')}</p>
             <ul className="flex flex-col gap-gutter-sm">
