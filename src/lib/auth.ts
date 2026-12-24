@@ -1,14 +1,17 @@
 import { apiFetch, resetCsrfToken } from './api'
 import type { Language } from './dates'
 
+/** The account roles, by the names the backend uses. */
+export type UserRole = 'Registered User' | 'Municipality Staff' | 'District Admin' | 'Superadmin'
+
 /** The logged-in user, as returned by login and the profile endpoint. */
 export interface AuthUser {
   id: number
   username: string
   full_name: string
   email: string
-  /** Only included in the login response; the profile endpoint leaves it out. */
-  role?: string
+  /** Login and the profile both include it, so it survives a page reload. */
+  role: UserRole
   preferred_language: Language
 }
 

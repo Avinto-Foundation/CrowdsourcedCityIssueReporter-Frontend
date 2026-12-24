@@ -44,7 +44,7 @@ describe('LoginPage', () => {
   })
 
   it('logs in, goes to the home page and shows the user in the header', async () => {
-    const sent = mockLogin(() => ({ message: 'Login successful.', user: makeUser({ role: 'Registered User' }) }))
+    const sent = mockLogin(() => ({ message: 'Login successful.', user: makeUser() }))
     renderApp('/login')
 
     await fillAndSubmit('  sita@example.com ', 'valley-pass-2026')

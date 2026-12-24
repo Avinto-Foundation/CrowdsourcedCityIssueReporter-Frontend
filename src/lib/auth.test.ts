@@ -36,7 +36,7 @@ describe('account API', () => {
   })
 
   it('logs in with an email or username and returns the user', async () => {
-    const user = makeUser({ role: 'Registered User' })
+    const user = makeUser()
     const requests = recordRequests(() => ({ message: 'Login successful.', user }))
 
     await expect(login('sita@example.com', 'secret-pass')).resolves.toEqual(user)
@@ -65,11 +65,12 @@ describe('account API', () => {
     expect(paths.indexOf('/api/auth/logout/')).toBeLessThan(paths.lastIndexOf('/api/auth/csrf/'))
   })
 
-  it('reads the profile of the logged-in user', async () => {
-    const user = makeUser()
+  it('reads the profile of the logged-in user, including their role', async () => {
+    const user = makeUser({ role: 'Municipality Staff' })
     recordRequests(() => user)
 
     await expect(getProfile()).resolves.toEqual(user)
+    await expect(getProfile()).resolves.toHaveProperty('role', 'Municipality Staff')
   })
 
   it('sends the address when asking for a new verification email', async () => {
