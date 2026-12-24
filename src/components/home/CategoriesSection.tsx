@@ -28,11 +28,7 @@ function CategoryCounts({ categoryId }: { categoryId: number }) {
   return (
     <p aria-busy={counts.status === 'loading'} className="mt-gutter-sm flex flex-wrap gap-x-gutter-md gap-y-1 text-label-sm text-body">
       <span className="font-semibold text-ink">{t('home.categories.reports', { count: total, number: value(total) })}</span>
-      <span className="flex items-center gap-1.5">
-        {/* The same marigold dot as "In Progress" everywhere else. */}
-        <span className="h-2 w-2 rounded-full bg-marigold" aria-hidden="true" />
-        {t('home.categories.inProgress', { number: value(inProgress) })}
-      </span>
+      <span>{t('home.categories.inProgress', { number: value(inProgress) })}</span>
     </p>
   )
 }
