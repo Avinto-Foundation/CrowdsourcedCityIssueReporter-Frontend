@@ -1,9 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import App from './App'
 import { mockEmptyApi } from './test/mockApi'
+
+// Leaflet needs a real browser; the map page is tested with this stand-in.
+vi.mock('./components/map/IssueMap', () => ({ IssueMap: () => <div data-testid="issue-map" /> }))
 
 function renderAt(path: string) {
   mockEmptyApi()
@@ -29,10 +32,10 @@ describe('App routes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Browse issues' })).toBeInTheDocument()
   })
 
-  it('shows a coming-soon page at /map', () => {
+  it('shows the map at /map', async () => {
     renderAt('/map')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Coming soon' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Explore the map' })).toBeInTheDocument()
   })
 
   it('sends guests from /report to log in', async () => {
