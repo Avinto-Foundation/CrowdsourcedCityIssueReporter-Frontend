@@ -122,6 +122,7 @@ export function makeIssueDetail(overrides: Partial<PublicIssueDetail> = {}): Pub
     is_subscribed: false,
     has_flagged: false,
     is_reporter: false,
+    is_hidden: false,
     ...overrides,
   }
 }

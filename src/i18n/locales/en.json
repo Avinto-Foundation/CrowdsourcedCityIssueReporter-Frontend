@@ -111,7 +111,9 @@
     "timelineDescription": "Each step this report has reached, oldest first.",
     "reopened": "Reopened",
     "reopenRejected": "Reopening request declined",
-    "historyError": "The progress could not be loaded. Please try again later."
+    "historyError": "The progress could not be loaded. Please try again later.",
+    "hiddenTitle": "This report has been hidden by an administrator",
+    "hiddenMessage": "It is not shown publicly, and it can no longer be supported, followed, commented on or flagged. You can still see it because it is yours or your responsibility."
   },
   "actions": {
     "signIn": "Log in to support, follow or comment on this report.",

@@ -150,6 +150,30 @@ describe('Support and follow', () => {
   })
 })
 
+describe('Hidden reports', () => {
+  it('tells the reporter their report is hidden and offers no actions', async () => {
+    mockBackend({ issue: { is_reporter: true, is_hidden: true } })
+    renderApp('/issues/5')
+
+    expect(await screen.findByText('This report has been hidden by an administrator')).toBeInTheDocument()
+    expect(screen.getByText('2 people support this report')).toBeInTheDocument()
+    expect(await screen.findByText('Same problem on our lane.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Support' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Add a comment' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Report a problem with this report' })).not.toBeInTheDocument()
+    // Their own comments can still be edited or deleted.
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
+  })
+
+  it('shows no notice on a visible report', async () => {
+    mockBackend()
+    renderApp('/issues/5')
+
+    await screen.findByRole('button', { name: 'Support' })
+    expect(screen.queryByText('This report has been hidden by an administrator')).not.toBeInTheDocument()
+  })
+})
+
 describe('Comments', () => {
   it('lists comments oldest first, naming only the reader’s own', async () => {
     mockBackend()
