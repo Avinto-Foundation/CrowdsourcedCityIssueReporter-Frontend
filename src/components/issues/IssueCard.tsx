@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { formatDate, formatNumber } from '../../lib/dates'
-import { issueImageUrl, listIssueImages } from '../../lib/issues'
+import { issueImageUrl, listIssueImages, REGISTER_DIGITS } from '../../lib/issues'
 import { usePreferences } from '../../lib/preferences'
 import type { PublicIssue } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
@@ -40,8 +40,6 @@ function IssuePhoto({ issue }: { issue: PublicIssue }) {
   )
 }
 
-/** Report numbers are shown with leading zeros, like an entry in a ward office register. */
-const REGISTER_DIGITS = 4
 
 /** Summary card for an issue, linking to its details page. */
 export function IssueCard({ issue }: { issue: PublicIssue }) {

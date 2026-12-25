@@ -2,7 +2,18 @@
  * Backend calls for issues, categories and geography.
  */
 import { apiFetch, buildUrl } from './api'
-import type { Category, District, IssueImage, IssueStatus, Municipality, Paginated, PublicIssue, Ward } from './types'
+import type { Category, District, IssueImage, IssueStatus, Municipality, Paginated, PublicIssue, PublicIssueDetail, StatusHistoryEntry, Ward } from './types'
+
+/** Report numbers are shown with leading zeros, like entries in a ward office register. */
+export const REGISTER_DIGITS = 4
+
+/** Issues per page of the public list (the backend's page size). */
+export const ISSUES_PAGE_SIZE = 10
+
+/** Sort orders the public list offers. Priority is left out: the public pages do not show it. */
+export const ISSUE_SORTS = ['newest', 'oldest', 'recently_updated', 'most_upvoted'] as const
+
+export type IssueSort = (typeof ISSUE_SORTS)[number]
 
 /** Filters accepted by the public issue list. */
 export interface IssueListFilters {
@@ -19,6 +30,16 @@ export interface IssueListFilters {
 /** Get one page of public issues, newest first unless `sort` says otherwise. */
 export function listIssues(filters: IssueListFilters = {}, signal?: AbortSignal): Promise<Paginated<PublicIssue>> {
   return apiFetch('/issues/', { query: { ...filters }, signal })
+}
+
+/** Get one public issue. Missing and hidden issues fail with a 404 ApiError. */
+export function getIssue(issueId: number, signal?: AbortSignal): Promise<PublicIssueDetail> {
+  return apiFetch(`/issues/${issueId}/`, { signal })
+}
+
+/** Get an issue's status changes, oldest first. Its submission is not an entry. */
+export function listStatusHistory(issueId: number, signal?: AbortSignal): Promise<StatusHistoryEntry[]> {
+  return apiFetch(`/issues/${issueId}/status-history/`, { signal })
 }
 
 /** Count the public issues that match the filters. */

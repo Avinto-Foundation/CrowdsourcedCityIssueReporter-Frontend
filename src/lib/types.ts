@@ -50,6 +50,21 @@ export interface PublicIssue {
   updated_at: string
 }
 
+/** An issue from the public detail endpoint, with the signed-in user's own vote. */
+export interface PublicIssueDetail extends PublicIssue {
+  user_vote: 'Up' | 'Down' | null
+}
+
+/** One entry in an issue's public status timeline. */
+export interface StatusHistoryEntry {
+  id: number
+  previous_status: IssueStatus
+  new_status: IssueStatus
+  /** A declined reopening request leaves the status unchanged but is still recorded. */
+  entry_type: 'Status Change' | 'Reopen Rejected'
+  created_at: string
+}
+
 export interface IssueImage {
   id: number
   issue: number
