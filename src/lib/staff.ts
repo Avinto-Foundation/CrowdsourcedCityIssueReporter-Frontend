@@ -118,3 +118,60 @@ export function uploadProgressPhoto(issueId: number, photo: Blob, fileName: stri
   body.append('image_type', 'Progress')
   return apiFetch(`/issues/${issueId}/images/`, { method: 'POST', body })
 }
+
+/** How long after a report is resolved its reporter may ask to reopen it, and so before it can be closed. */
+export const REOPEN_WINDOW_DAYS = 7
+
+/** When the report can be closed: the reopening window after it was last marked resolved. */
+export function closableFrom(history: IssueHistory): Date | null {
+  const resolutions = history.statuses.filter((entry) => entry.entry_type === 'Status Change' && entry.new_status === 'Resolved')
+  const last = resolutions.map((entry) => entry.created_at).sort().at(-1)
+  if (!last) return null
+  return new Date(new Date(last).getTime() + REOPEN_WINDOW_DAYS * 24 * 60 * 60 * 1000)
+}
+
+export interface AssignableStaff {
+  id: number
+  full_name: string
+  username: string
+  open_issue_count: number
+}
+
+export interface ReopenRequest {
+  id: number
+  issue: { id: number; title: string; status: IssueStatus; priority: IssuePriority }
+  requested_by: UserSummary | null
+  reason: string
+  status: 'Pending' | 'Approved' | 'Rejected'
+  created_at: string
+}
+
+/** Active staff of the report's municipality, least busy first. Admins only. */
+export function listAssignableStaff(issueId: number, signal?: AbortSignal): Promise<AssignableStaff[]> {
+  return apiFetch(`/issues/${issueId}/assignable-staff/`, { signal })
+}
+
+/** The reporter's request to reopen this report that is waiting for a decision, if any. Admins only. */
+export async function getPendingReopenRequest(issueId: number, signal?: AbortSignal): Promise<ReopenRequest | null> {
+  const requests = await apiFetch<Paginated<ReopenRequest>>('/issues/reopen-requests/', { query: { status: 'Pending', issue: issueId }, signal })
+  return requests.results[0] ?? null
+}
+
+/** Admins' status steps: Submitted → Under Review, and Resolved → Closed. */
+export async function updateAdminStatus(issueId: number, status: 'Under Review' | 'Closed', remarks: string): Promise<void> {
+  await apiFetch(`/issues/${issueId}/admin-status/`, { method: 'PATCH', body: { status, remarks } })
+}
+
+/** Assigns or reassigns the report. A report not yet assigned moves to Assigned. */
+export async function assignIssue(issueId: number, staffId: number): Promise<void> {
+  await apiFetch(`/issues/${issueId}/assign/`, { method: 'PATCH', body: { assigned_to: staffId } })
+}
+
+export async function updatePriority(issueId: number, priority: IssuePriority, remarks: string): Promise<void> {
+  await apiFetch(`/issues/${issueId}/priority/`, { method: 'PATCH', body: { priority, remarks } })
+}
+
+/** Approving moves the report back to Under Review; rejecting keeps it resolved. */
+export async function reviewReopenRequest(requestId: number, status: 'Approved' | 'Rejected', remarks: string): Promise<void> {
+  await apiFetch(`/issues/reopen-requests/${requestId}/review/`, { method: 'PATCH', body: { status, review_remarks: remarks } })
+}

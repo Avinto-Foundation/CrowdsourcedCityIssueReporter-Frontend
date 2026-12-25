@@ -24,7 +24,7 @@ export function WorkActions({ issue, onDone }: { issue: StaffIssue; onDone: () =
   const [busy, setBusy] = useState(false)
 
   const assignedToMe = user?.role === 'Municipality Staff' && issue.assigned_to === user.id
-  if (!assignedToMe || issue.is_hidden) return null
+  if (!assignedToMe) return null
   if (issue.status !== 'Assigned' && issue.status !== 'In Progress') return null
 
   const resolving = issue.status === 'In Progress'
