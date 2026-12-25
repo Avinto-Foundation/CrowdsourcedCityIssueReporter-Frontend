@@ -50,10 +50,30 @@ export interface PublicIssue {
   updated_at: string
 }
 
-/** An issue from the public detail endpoint, with the signed-in user's own vote. */
+/** An issue from the public detail endpoint, with the signed-in user's relationship to it. */
 export interface PublicIssueDetail extends PublicIssue {
   user_vote: 'Up' | 'Down' | null
+  /** The signed-in user follows it. */
+  is_subscribed: boolean
+  /** The signed-in user has flagged it. */
+  has_flagged: boolean
+  /** The signed-in user reported it. */
+  is_reporter: boolean
 }
+
+/** A public comment. Authors are only identified by their account number. */
+export interface IssueComment {
+  id: number
+  issue: number
+  user: number
+  content: string
+  created_at: string
+  updated_at: string
+}
+
+export type FlagReason = 'Inappropriate' | 'Fake' | 'Duplicate' | 'Misleading'
+
+export const FLAG_REASONS: FlagReason[] = ['Fake', 'Duplicate', 'Misleading', 'Inappropriate']
 
 /** One entry in an issue's public status timeline. */
 export interface StatusHistoryEntry {

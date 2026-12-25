@@ -1,9 +1,12 @@
-import { ArrowLeft, ThumbsUp } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams } from 'react-router'
 
 import { ErrorMessage } from '../components/forms/ErrorMessage'
 import { FormAlert } from '../components/forms/FormAlert'
+import { FlagIssue } from '../components/issues/FlagIssue'
+import { IssueActions } from '../components/issues/IssueActions'
+import { IssueComments } from '../components/issues/IssueComments'
 import { StatusBadge } from '../components/issues/StatusBadge'
 import { STATUS_DOT } from '../components/issues/statusStyles'
 import { textLinkClass } from '../components/ui/buttonStyles'
@@ -226,12 +229,11 @@ function IssueDetails({ issue }: { issue: PublicIssueDetail }) {
           <section aria-labelledby="description-heading" className="flex flex-col gap-gutter-sm">
             <h2 id="description-heading" className="text-title-lg text-teal">{t('issueDetail.description')}</h2>
             <p className="max-w-prose text-body-lg whitespace-pre-line text-pretty text-body">{issue.description}</p>
-            <p className="mt-gutter-sm inline-flex items-center gap-gutter-sm text-label-lg text-ink">
-              <ThumbsUp size={18} aria-hidden="true" className="text-teal" />
-              {t('issueDetail.support', { count: issue.upvote_count, number: formatNumber(issue.upvote_count, language) })}
-            </p>
           </section>
+          <IssueActions issue={issue} />
           <Photos issue={issue} />
+          <IssueComments issueId={issue.id} />
+          <FlagIssue issue={issue} />
         </div>
         <div>
           <Timeline issue={issue} />
