@@ -8,6 +8,8 @@ import { useSession } from '../../lib/session'
 interface AccountLinksProps {
   /** Called after a link or button is used, for example to close the mobile menu. */
   onNavigate?: () => void
+  /** Show only the person icon below 1280px, where the desktop header is short of room. */
+  compact?: boolean
 }
 
 /**
@@ -15,7 +17,7 @@ interface AccountLinksProps {
  * Shows nothing until the session check finishes, so a logged-in user does
  * not see the login link flash on page load.
  */
-export function AccountLinks({ onNavigate }: AccountLinksProps) {
+export function AccountLinks({ onNavigate, compact = false }: AccountLinksProps) {
   const { t } = useTranslation()
   const { user, ready, signOut } = useSession()
   const [signingOut, setSigningOut] = useState(false)
@@ -46,9 +48,9 @@ export function AccountLinks({ onNavigate }: AccountLinksProps) {
 
   return (
     <div className="flex items-center gap-gutter-sm">
-      <span className="flex max-w-48 items-center gap-1.5 text-label-lg text-ink">
+      <span className={`flex items-center gap-1.5 text-label-lg text-ink ${compact ? 'max-w-40' : 'max-w-48'}`} title={user.full_name || user.username}>
         <UserRound size={18} aria-hidden="true" className="shrink-0 text-muted" />
-        <span className="truncate" title={user.full_name}>
+        <span className={compact ? 'sr-only xl:not-sr-only xl:truncate' : 'truncate'}>
           <span className="sr-only">{t('nav.signedInAs')} </span>
           {user.full_name || user.username}
         </span>

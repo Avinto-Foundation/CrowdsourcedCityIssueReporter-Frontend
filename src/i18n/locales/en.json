@@ -465,5 +465,23 @@
       "network": "We couldn't reach Civic Valley. Check your connection and try again.",
       "server": "Something went wrong on our side. Please try again in a moment."
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Updates about reports you made, follow or are responsible for.",
+    "bellUnread": "Notifications, {{count}} unread",
+    "unreadCount": "{{count}} unread",
+    "unread": "Unread",
+    "report": "Report {{number}}",
+    "markAll": "Mark all as read",
+    "markingAll": "Marking…",
+    "loadMore": "Load more",
+    "loadingMore": "Loading…",
+    "loading": "Loading notifications…",
+    "emptyTitle": "No notifications yet",
+    "emptyMessage": "You will see updates here when a report you made or follow changes.",
+    "browse": "Browse issues",
+    "failed": "Notifications could not be loaded. Please try again later.",
+    "englishOnly": "Notification messages are shown in English for now."
   }
 }

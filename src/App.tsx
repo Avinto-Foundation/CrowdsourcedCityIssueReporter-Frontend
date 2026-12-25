@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { Route, Routes } from 'react-router'
 
 import { Layout } from './components/layout/Layout'
@@ -10,10 +11,13 @@ import { IssueDetailPage } from './pages/IssueDetailPage'
 import { IssuesPage } from './pages/IssuesPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { NotificationsPage } from './pages/NotificationsPage'
 import { RegisterPage } from './pages/RegisterPage'
-import { ReportPage } from './pages/ReportPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
+
+// Only residents reporting an issue need the report form and its map, so it loads when opened.
+const ReportPage = lazy(() => import('./pages/ReportPage').then((module) => ({ default: module.ReportPage })))
 
 export default function App() {
   return (
@@ -25,6 +29,7 @@ export default function App() {
             <Route path="issues" element={<IssuesPage />} />
             <Route path="issues/:issueId" element={<IssueDetailPage />} />
             <Route path="report" element={<ReportPage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
             {/* Pages still to be built; each is replaced as it is added. */}
             <Route path="map" element={<ComingSoonPage />} />
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
