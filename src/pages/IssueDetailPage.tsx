@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, EyeOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams } from 'react-router'
 
@@ -205,6 +205,15 @@ function IssueDetails({ issue }: { issue: PublicIssueDetail }) {
     <article className={pageClass}>
       <BackLink />
       <SubmittedNotice issue={issue} />
+      {issue.is_hidden && (
+        <div role="status" className="flex gap-gutter-sm rounded-sm border border-marigold/50 bg-marigold-tint px-gutter-md py-3 text-body-md text-ink">
+          <EyeOff size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
+          <div className="flex flex-col gap-0.5">
+            <p className="font-semibold">{t('issueDetail.hiddenTitle')}</p>
+            <p>{t('issueDetail.hiddenMessage')}</p>
+          </div>
+        </div>
+      )}
 
       <header className="flex flex-col gap-gutter-md">
         <div className="flex flex-wrap items-center gap-gutter-sm">
@@ -232,7 +241,7 @@ function IssueDetails({ issue }: { issue: PublicIssueDetail }) {
           </section>
           <IssueActions issue={issue} />
           <Photos issue={issue} />
-          <IssueComments issueId={issue.id} />
+          <IssueComments issueId={issue.id} hidden={issue.is_hidden} />
           <FlagIssue issue={issue} />
         </div>
         <div>

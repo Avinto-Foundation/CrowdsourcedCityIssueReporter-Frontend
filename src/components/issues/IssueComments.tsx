@@ -158,7 +158,7 @@ function CommentItem({ comment, mine, onChange, onDelete }: {
 }
 
 /** The public conversation on a report. Residents can add to it. */
-export function IssueComments({ issueId }: { issueId: number }) {
+export function IssueComments({ issueId, hidden = false }: { issueId: number; hidden?: boolean }) {
   const { t } = useTranslation()
   const { language } = usePreferences()
   const { user } = useSession()
@@ -201,7 +201,8 @@ export function IssueComments({ issueId }: { issueId: number }) {
         </ol>
       )}
 
-      {canInteract && loaded.status === 'success' && (
+      {/* A hidden report accepts no new comments. */}
+      {canInteract && !hidden && loaded.status === 'success' && (
         <CommentForm
           label={t('actions.comments.add')}
           hint={t('actions.comments.addHint')}

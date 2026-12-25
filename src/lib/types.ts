@@ -59,6 +59,8 @@ export interface PublicIssueDetail extends PublicIssue {
   has_flagged: boolean
   /** The signed-in user reported it. */
   is_reporter: boolean
+  /** Hidden by an administrator. Only the reporter and responsible staff can open a hidden report. */
+  is_hidden: boolean
 }
 
 /** A public comment. Authors are only identified by their account number. */
