@@ -168,7 +168,37 @@
       "sent": "Thanks. An administrator will review this report.",
       "already": "You reported a problem with this report. An administrator will review it."
     },
-    "failed": "That did not work. Please try again."
+    "failed": "That did not work. Please try again.",
+    "followUp": {
+      "heading": "Is it fixed?",
+      "description": "This report was marked resolved. Let the municipality know how it went.",
+      "reopenPrompt": "Not fixed? You can ask for this report to be reopened until {{date}}.",
+      "reopenOpen": "Ask to reopen",
+      "reopenReason": "Why does it need reopening?",
+      "reopenHint": "For example, what is still broken or came back.",
+      "reopenRequired": "Say why it needs reopening.",
+      "reopenSubmit": "Send request",
+      "reopenSubmitting": "Sending…",
+      "cancel": "Cancel",
+      "reopenSent": "Your reopening request was sent. A district administrator will review it, and you will be notified of the decision.",
+      "reopenEnded": "The time to ask for reopening ended on {{date}}.",
+      "feedbackLegend": "How well was it fixed?",
+      "stars_one": "{{number}} star, {{label}}",
+      "stars_other": "{{number}} stars, {{label}}",
+      "ratings": {
+        "1": "Poor",
+        "2": "Fair",
+        "3": "Good",
+        "4": "Very good",
+        "5": "Excellent"
+      },
+      "feedbackComment": "Anything to add?",
+      "feedbackRequired": "Choose a rating.",
+      "feedbackSubmit": "Send feedback",
+      "feedbackSubmitting": "Sending…",
+      "feedbackSent": "Thanks for your feedback.",
+      "feedbackGiven": "You gave feedback on this report. Thank you."
+    }
   },
   "report": {
     "title": "Report an issue",

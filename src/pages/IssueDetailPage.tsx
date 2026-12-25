@@ -7,6 +7,7 @@ import { FormAlert } from '../components/forms/FormAlert'
 import { FlagIssue } from '../components/issues/FlagIssue'
 import { IssueActions } from '../components/issues/IssueActions'
 import { IssueComments } from '../components/issues/IssueComments'
+import { ResolvedFollowUp } from '../components/issues/ResolvedFollowUp'
 import { StatusBadge } from '../components/issues/StatusBadge'
 import { STATUS_DOT } from '../components/issues/statusStyles'
 import { textLinkClass } from '../components/ui/buttonStyles'
@@ -240,6 +241,7 @@ function IssueDetails({ issue }: { issue: PublicIssueDetail }) {
             <p className="max-w-prose text-body-lg whitespace-pre-line text-pretty text-body">{issue.description}</p>
           </section>
           <IssueActions issue={issue} />
+          <ResolvedFollowUp issue={issue} />
           <Photos issue={issue} />
           <IssueComments issueId={issue.id} hidden={issue.is_hidden} />
           <FlagIssue issue={issue} />

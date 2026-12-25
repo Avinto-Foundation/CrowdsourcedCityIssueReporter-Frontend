@@ -53,3 +53,13 @@ export async function unfollowIssue(issueId: number): Promise<void> {
 export async function flagIssue(issueId: number, reason: FlagReason, details: string): Promise<void> {
   await apiFetch(`/issues/${issueId}/flag/`, { method: 'POST', body: { reason, details } })
 }
+
+/** Ask for a resolved report to be reopened. Only its reporter can, within 7 days of resolution. */
+export async function requestReopen(issueId: number, reason: string): Promise<void> {
+  await apiFetch(`/issues/${issueId}/reopen/`, { method: 'POST', body: { reason } })
+}
+
+/** Rate how well a resolved or closed report was fixed. Only its reporter can, once. */
+export async function giveFeedback(issueId: number, rating: number, comment: string): Promise<void> {
+  await apiFetch(`/issues/${issueId}/feedback/`, { method: 'POST', body: { rating, comment } })
+}

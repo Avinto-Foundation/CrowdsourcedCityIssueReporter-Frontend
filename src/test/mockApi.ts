@@ -123,6 +123,9 @@ export function makeIssueDetail(overrides: Partial<PublicIssueDetail> = {}): Pub
     has_flagged: false,
     is_reporter: false,
     is_hidden: false,
+    reopen_deadline: null,
+    has_pending_reopen_request: false,
+    has_given_feedback: false,
     ...overrides,
   }
 }
