@@ -114,3 +114,16 @@
     outline-offset: 2px;
   }
 }
+
+/*
+ * Leaflet's stylesheet is not in a cascade layer, so it beats Tailwind's
+ * utilities. These unlayered rules put the app's font and link colour back
+ * inside the map and its popups.
+ */
+div.leaflet-container {
+  font-family: var(--font-sans);
+}
+
+.leaflet-container a.map-popup-link {
+  color: var(--color-teal);
+}

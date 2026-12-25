@@ -4,10 +4,8 @@ import { Route, Routes } from 'react-router'
 import { Layout } from './components/layout/Layout'
 import { PreferencesProvider } from './lib/preferences'
 import { SessionProvider } from './lib/session'
-import { ComingSoonPage } from './pages/ComingSoonPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
-import { IssueDetailPage } from './pages/IssueDetailPage'
 import { IssuesPage } from './pages/IssuesPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -16,7 +14,9 @@ import { RegisterPage } from './pages/RegisterPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
 
-// Only residents reporting an issue need the report form and its map, so it loads when opened.
+// Larger pages load when first opened, keeping the first download small.
+const IssueDetailPage = lazy(() => import('./pages/IssueDetailPage').then((module) => ({ default: module.IssueDetailPage })))
+const MapPage = lazy(() => import('./pages/MapPage').then((module) => ({ default: module.MapPage })))
 const ReportPage = lazy(() => import('./pages/ReportPage').then((module) => ({ default: module.ReportPage })))
 
 export default function App() {
@@ -30,8 +30,7 @@ export default function App() {
             <Route path="issues/:issueId" element={<IssueDetailPage />} />
             <Route path="report" element={<ReportPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
-            {/* Pages still to be built; each is replaced as it is added. */}
-            <Route path="map" element={<ComingSoonPage />} />
+            <Route path="map" element={<MapPage />} />
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
             <Route path="reset-password" element={<ResetPasswordPage />} />
             <Route path="login" element={<LoginPage />} />

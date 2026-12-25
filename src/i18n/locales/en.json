@@ -366,11 +366,6 @@
     "platform": "Civic Valley, Kathmandu Valley, Nepal",
     "timeNote": "Dates and times are shown in Nepal Time."
   },
-  "comingSoon": {
-    "title": "Coming soon",
-    "message": "This page is being built and will be available shortly.",
-    "home": "Back to the home page"
-  },
   "notFound": {
     "title": "Page not found",
     "message": "The page you are looking for does not exist.",
@@ -513,5 +508,36 @@
     "browse": "Browse issues",
     "failed": "Notifications could not be loaded. Please try again later.",
     "englishOnly": "Notification messages are shown in English for now."
+  },
+  "map": {
+    "title": "Explore the map",
+    "description": "Where residents have reported problems across the valley. Switch to the heatmap to see which areas have the most reports.",
+    "filtersLabel": "Filter the map",
+    "viewLabel": "Map view",
+    "markers": "Markers",
+    "heatmap": "Heatmap",
+    "loading": "Loading the map…",
+    "reports_one": "{{number}} report",
+    "reports_other": "{{number}} reports",
+    "places_one": "{{number}} place",
+    "places_other": "{{number}} places",
+    "areas_one": "{{number}} area",
+    "areas_other": "{{number}} areas",
+    "summaryMarkers": "{{reports}} at {{places}}",
+    "summaryHeatmap": "{{reports}} in {{areas}} of about 1 km",
+    "none": "No reports match these filters.",
+    "placeCount_one": "{{number}} report here",
+    "placeCount_other": "{{number}} reports here",
+    "cellCount_one": "{{number}} report in this area",
+    "cellCount_other": "{{number}} reports in this area",
+    "asList": "See these reports as a list",
+    "error": "The map could not be loaded. Please try again later.",
+    "legend": "Map key",
+    "legendOpen": "Includes reports not yet resolved",
+    "legendDone": "All resolved or closed",
+    "legendNumber": "The number is how many reports are at that place.",
+    "legendFewer": "Fewer reports",
+    "legendMore": "More reports",
+    "approximate": "Locations are approximate, to about 1 km, to protect residents' privacy."
   }
 }
