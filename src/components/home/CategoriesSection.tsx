@@ -76,7 +76,7 @@ export function CategoriesSection() {
                         <h3 className="text-title-md text-ink group-hover:text-teal">{category.category_name_en}</h3>
                       </>
                     )}
-                    <p className="mt-gutter-xs text-label-sm text-pretty text-muted">{nepali ? category.description_ne : category.description_en}</p>
+                    <p className="mt-gutter-xs text-body-sm text-pretty text-muted">{nepali ? category.description_ne : category.description_en}</p>
                     <CategoryCounts categoryId={category.id} />
                   </div>
                   <ChevronRight

@@ -47,7 +47,7 @@ export function ValleyFigures() {
             key={key}
             className={`flex flex-col gap-1 py-gutter-lg ${index % 2 === 1 ? 'border-l border-white/20 pl-gutter-lg' : ''} ${index === 2 ? 'lg:border-l lg:border-white/20 lg:pl-gutter-lg' : ''} ${index >= 2 ? 'max-lg:border-t max-lg:border-white/20' : ''}`}
           >
-            <dt className="order-2 text-label-sm text-white/80">{t(label)}</dt>
+            <dt className="order-2 text-body-sm font-medium text-white/80">{t(label)}</dt>
             <dd className="order-1 font-serif text-[34px] leading-[44px] font-extrabold text-white">
               {figures.status === 'success' ? formatNumber(figures.data[key], language) : '–'}
             </dd>
