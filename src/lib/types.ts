@@ -61,6 +61,12 @@ export interface PublicIssueDetail extends PublicIssue {
   is_reporter: boolean
   /** Hidden by an administrator. Only the reporter and responsible staff can open a hidden report. */
   is_hidden: boolean
+  /** For the reporter of a Resolved report: until when they can ask to reopen it. Otherwise null. */
+  reopen_deadline: string | null
+  /** The reporter has a reopening request waiting for review. */
+  has_pending_reopen_request: boolean
+  /** The reporter has already given feedback. */
+  has_given_feedback: boolean
 }
 
 /** A public comment. Authors are only identified by their account number. */
