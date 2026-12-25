@@ -136,3 +136,13 @@ export interface Municipality {
 
 /** A ward as the geography endpoint returns it. */
 export type Ward = WardDetails
+
+/** An in-app notification for the signed-in user. The backend writes the message in English. */
+export interface IssueNotification {
+  id: number
+  issue: number
+  recipient: number
+  message: string
+  is_read: boolean
+  created_at: string
+}

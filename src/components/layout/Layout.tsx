@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation } from 'react-router'
 
@@ -32,7 +32,10 @@ export function Layout() {
       </a>
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-        <Outlet />
+        {/* Pages loaded on demand, such as the report form, show this while they load. */}
+        <Suspense fallback={<p role="status" className="mx-auto max-w-3xl px-gutter-md py-section text-body-md text-muted sm:px-page-margin">{t('home.finder.loading')}</p>}>
+          <Outlet />
+        </Suspense>
       </main>
       <SiteFooter />
     </div>
