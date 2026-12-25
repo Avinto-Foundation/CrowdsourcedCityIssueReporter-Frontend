@@ -24,7 +24,7 @@ export function FlagIssue({ issue }: { issue: PublicIssueDetail }) {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  if (!canInteract || issue.is_reporter) return null
+  if (!canInteract || issue.is_reporter || issue.is_hidden) return null
 
   if (state === 'sent') {
     return <FormAlert tone="success">{issue.has_flagged ? t('actions.flag.already') : t('actions.flag.sent')}</FormAlert>

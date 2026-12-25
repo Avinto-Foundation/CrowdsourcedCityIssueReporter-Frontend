@@ -49,7 +49,8 @@ export function IssueActions({ issue }: { issue: PublicIssueDetail }) {
   const { t } = useTranslation()
   const { language } = usePreferences()
   const { user } = useSession()
-  const canInteract = useCanInteract()
+  // A hidden report accepts no support or follows.
+  const canInteract = useCanInteract() && !issue.is_hidden
   const [supported, setSupported] = useState(issue.user_vote === 'Up')
   const [supportCount, setSupportCount] = useState(issue.upvote_count)
   const [following, setFollowing] = useState(issue.is_subscribed)
