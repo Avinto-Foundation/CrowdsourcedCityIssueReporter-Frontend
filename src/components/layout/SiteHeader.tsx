@@ -13,6 +13,7 @@ import { buttonClass } from '../ui/buttonStyles'
 import { formatNumber } from '../../lib/dates'
 import { usePreferences } from '../../lib/preferences'
 import { useSession } from '../../lib/session'
+import { isStaff } from '../../lib/staff'
 
 function desktopLinkClass({ isActive }: { isActive: boolean }) {
   return isActive
@@ -30,6 +31,10 @@ export function SiteHeader() {
   const { language } = usePreferences()
   const { user } = useSession()
   const unread = useUnreadCount()
+  // Staff cannot report issues, so their main button opens their workspace instead.
+  const action = isStaff(user)
+    ? { to: '/staff', label: t('staff.nav'), short: t('staff.navShort') }
+    : { to: '/report', label: t('nav.report'), short: t('nav.reportShort') }
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
 
@@ -56,15 +61,15 @@ export function SiteHeader() {
           <span aria-hidden="true" className="mx-gutter-xs h-6 w-px bg-line-strong" />
           {user && <NotificationBell count={unread} />}
           <AccountLinks compact />
-          <Link to="/report" aria-label={t('nav.report')} className={buttonClass('primary', 'sm')}>
-            <span aria-hidden="true" className="xl:hidden">{t('nav.reportShort')}</span>
-            <span aria-hidden="true" className="hidden xl:inline">{t('nav.report')}</span>
+          <Link to={action.to} aria-label={action.label} className={buttonClass('primary', 'sm')}>
+            <span aria-hidden="true" className="xl:hidden">{action.short}</span>
+            <span aria-hidden="true" className="hidden xl:inline">{action.label}</span>
           </Link>
         </div>
 
         <div className="flex items-center gap-gutter-sm lg:hidden">
-          <Link to="/report" onClick={closeMenu} className={buttonClass('primary', 'sm')}>
-            {t('nav.reportShort')}
+          <Link to={action.to} onClick={closeMenu} className={buttonClass('primary', 'sm')}>
+            {action.short}
           </Link>
           <button
             type="button"

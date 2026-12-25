@@ -1,6 +1,7 @@
 import { vi } from 'vitest'
 
 import type { AuthUser } from '../lib/auth'
+import type { StaffIssue } from '../lib/staff'
 import type { Paginated, PublicIssue, PublicIssueDetail } from '../lib/types'
 
 /** What a mocked endpoint returns: a JSON body, or a full Response. */
@@ -126,6 +127,21 @@ export function makeIssueDetail(overrides: Partial<PublicIssueDetail> = {}): Pub
     reopen_deadline: null,
     has_pending_reopen_request: false,
     has_given_feedback: false,
+    ...overrides,
+  }
+}
+
+/** A report as staff see it, with its reporter and assignee. */
+export function makeStaffIssue(overrides: Partial<StaffIssue> = {}): StaffIssue {
+  return {
+    ...makeIssue({ status: 'Assigned' }),
+    // Sent as decimal text by the backend.
+    latitude: '27.717213',
+    longitude: '85.324087',
+    is_hidden: false,
+    reporter: { id: 3, full_name: 'Ram Thapa', email: 'ram@example.com' },
+    assigned_to: 20,
+    assigned_to_details: { id: 20, full_name: 'Hari Staff', role: 'Municipality Staff' },
     ...overrides,
   }
 }

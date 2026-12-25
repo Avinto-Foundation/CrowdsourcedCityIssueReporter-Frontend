@@ -1,0 +1,120 @@
+/**
+ * What Municipality Staff, District Admins and the Superadmin use to look
+ * after reports: their lists, full report details and every recorded change.
+ */
+import { apiFetch } from './api'
+import type { AuthUser, UserRole } from './auth'
+import type { IssueImage, IssuePriority, IssueStatus, Paginated, PublicIssue } from './types'
+
+export const STAFF_ROLES: UserRole[] = ['Municipality Staff', 'District Admin', 'Superadmin']
+export const ADMIN_ROLES: UserRole[] = ['District Admin', 'Superadmin']
+export const ISSUE_PRIORITIES: IssuePriority[] = ['Low', 'Medium', 'High', 'Urgent']
+
+export function isStaff(user: AuthUser | null): boolean {
+  return Boolean(user && STAFF_ROLES.includes(user.role))
+}
+
+export function isAdmin(user: AuthUser | null): boolean {
+  return Boolean(user && ADMIN_ROLES.includes(user.role))
+}
+
+export interface UserSummary {
+  id: number
+  full_name: string
+  role: UserRole
+}
+
+/**
+ * A report with what only responsible staff see: its reporter, assignee and
+ * exact location. The backend sends the exact coordinates as decimal text,
+ * such as "27.717213", not as numbers.
+ */
+export interface StaffIssue extends Omit<PublicIssue, 'latitude' | 'longitude'> {
+  latitude: string
+  longitude: string
+  is_hidden: boolean
+  reporter: { id: number; full_name: string; email: string }
+  assigned_to: number | null
+  assigned_to_details: UserSummary | null
+}
+
+export interface StaffIssueFilters {
+  page?: number
+  search?: string
+  status?: IssueStatus
+  priority?: IssuePriority
+  /** Admins only: true for reports nobody is assigned to. */
+  unassigned?: boolean
+  /** Admins only: open reports not updated for this many days. */
+  inactive_days?: number
+}
+
+export interface StaffStatusEntry {
+  id: number
+  previous_status: IssueStatus
+  new_status: IssueStatus
+  entry_type: 'Status Change' | 'Reopen Rejected'
+  changed_by: UserSummary | null
+  remarks: string
+  created_at: string
+}
+
+export interface AssignmentEntry {
+  id: number
+  previous_assignee: UserSummary | null
+  new_assignee: UserSummary | null
+  assigned_by: UserSummary | null
+  created_at: string
+}
+
+export interface PriorityEntry {
+  id: number
+  previous_priority: IssuePriority
+  new_priority: IssuePriority
+  changed_by: UserSummary | null
+  remarks: string
+  created_at: string
+}
+
+export interface IssueHistory {
+  statuses: StaffStatusEntry[]
+  assignments: AssignmentEntry[]
+  priorities: PriorityEntry[]
+}
+
+/** Reports assigned to the signed-in Municipality Staff member. */
+export function listAssignedIssues(filters: StaffIssueFilters, signal?: AbortSignal): Promise<Paginated<StaffIssue>> {
+  return apiFetch('/issues/assigned/', { query: { ...filters, unassigned: undefined, inactive_days: undefined }, signal })
+}
+
+/** Reports in the admin's district, or every report for the Superadmin. */
+export function listAdminIssues(filters: StaffIssueFilters, signal?: AbortSignal): Promise<Paginated<StaffIssue>> {
+  return apiFetch('/issues/admin/', { query: { ...filters, unassigned: filters.unassigned ? 'true' : undefined }, signal })
+}
+
+export function getStaffIssue(issueId: number, signal?: AbortSignal): Promise<StaffIssue> {
+  return apiFetch(`/issues/admin/${issueId}/`, { signal })
+}
+
+/** Every recorded change. Responsible staff are told who made each one and their remarks. */
+export async function getIssueHistory(issueId: number, signal?: AbortSignal): Promise<IssueHistory> {
+  const [statuses, assignments, priorities] = await Promise.all([
+    apiFetch<StaffStatusEntry[]>(`/issues/${issueId}/status-history/`, { signal }),
+    apiFetch<AssignmentEntry[]>(`/issues/${issueId}/assignment-history/`, { signal }),
+    apiFetch<PriorityEntry[]>(`/issues/${issueId}/priority-history/`, { signal }),
+  ])
+  return { statuses, assignments, priorities }
+}
+
+/** The assigned staff member's steps: Assigned → In Progress → Resolved. */
+export async function updateWorkStatus(issueId: number, status: 'In Progress' | 'Resolved', remarks: string): Promise<void> {
+  await apiFetch(`/issues/${issueId}/status/`, { method: 'PATCH', body: { status, remarks } })
+}
+
+/** A photo of the work, shown on the report as a progress photo. */
+export function uploadProgressPhoto(issueId: number, photo: Blob, fileName: string): Promise<IssueImage> {
+  const body = new FormData()
+  body.append('image', photo, fileName)
+  body.append('image_type', 'Progress')
+  return apiFetch(`/issues/${issueId}/images/`, { method: 'POST', body })
+}
