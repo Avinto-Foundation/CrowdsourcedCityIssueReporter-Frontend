@@ -578,7 +578,7 @@
     "assignee": "Assigned to",
     "reporter": "Reported by",
     "publicPage": "View the public page",
-    "hiddenNotice": "This report is hidden from the public. It cannot be changed until an administrator restores it.",
+    "hiddenNotice": "This report is hidden from the public after moderation. Work on it can continue, but residents cannot see it.",
     "exactLocation": "Exact location",
     "openInMap": "Open in OpenStreetMap",
     "historyHeading": "History",
@@ -609,6 +609,37 @@
       "resolve": "Mark as resolved",
       "saving": "Saving…"
     },
-    "manage": "Manage this report"
+    "manage": "Manage this report",
+    "admin": {
+      "heading": "Manage this report",
+      "reviewHeading": "Start the review",
+      "reviewDescription": "Mark the report as under review while you check it. The reporter and followers are told.",
+      "review": "Start review",
+      "assignHeading": "Assign to staff",
+      "assignDescription": "Choose who will fix it. The report moves to Assigned and they are told.",
+      "reassignHeading": "Reassign",
+      "reassignDescription": "Hand the report to someone else. Its status stays the same.",
+      "staffMember": "Staff member",
+      "staffHint": "Active staff of this municipality, least busy first.",
+      "chooseStaff": "Choose a staff member",
+      "staffOption_one": "{{name}} ({{number}} open report)",
+      "staffOption_other": "{{name}} ({{number}} open reports)",
+      "assign": "Assign",
+      "reassign": "Reassign",
+      "noStaff": "This municipality has no active staff accounts yet.",
+      "staffError": "The staff list could not be loaded. Please try again later.",
+      "priorityHeading": "Change priority",
+      "changePriority": "Save priority",
+      "reopenHeading": "Request to reopen",
+      "reopenDescription": "The reporter asked on {{date}} to reopen this report:",
+      "reopenRemarks": "Reply to the reporter",
+      "approve": "Reopen the report",
+      "reject": "Keep it resolved",
+      "reopenError": "Requests to reopen this report could not be checked. Please try again later.",
+      "closeHeading": "Close the report",
+      "closeDescription": "The reporter can no longer ask to reopen it, so it can be closed.",
+      "closeWaiting": "The reporter can ask to reopen this report until {{date}}. It can be closed after that.",
+      "close": "Close the report"
+    }
   }
 }

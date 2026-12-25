@@ -29,6 +29,12 @@ const HISTORY: IssueHistory = {
   ],
 }
 
+const STAFF_LIST = [
+  { id: 21, full_name: 'Maya Gurung', username: 'maya', open_issue_count: 0 },
+  { id: 20, full_name: 'Hari Staff', username: 'hari', open_issue_count: 1 },
+  { id: 22, full_name: 'Bikash Rai', username: 'bikash', open_issue_count: 4 },
+]
+
 interface Options {
   user?: AuthUser | null
   issue?: Partial<StaffIssue>
@@ -51,6 +57,8 @@ function mockBackend({ user = STAFF, issue = {}, list, answer }: Options = {}) {
     if (path === '/api/issues/5/assignment-history/') return HISTORY.assignments
     if (path === '/api/issues/5/priority-history/') return HISTORY.priorities
     if (path === '/api/issues/5/') return makeIssueDetail({ id: 5, title: 'Blocked drain' })
+    if (path === '/api/issues/5/assignable-staff/') return STAFF_LIST
+    if (path === '/api/issues/reopen-requests/') return page([])
     return page([])
   })
 }
@@ -187,7 +195,6 @@ describe('Staff report page', () => {
     ['another staff member', { assigned_to: 99, assigned_to_details: { id: 99, full_name: 'Other', role: 'Municipality Staff' as const } }, STAFF],
     ['an admin', {}, ADMIN],
     ['a resolved report', { status: 'Resolved' as const }, STAFF],
-    ['a hidden report', { is_hidden: true }, STAFF],
   ])('offers no work steps for %s', async (_case, issue, user) => {
     mockBackend({ issue, user })
     renderApp('/staff/issues/5')
@@ -195,6 +202,15 @@ describe('Staff report page', () => {
     await screen.findByRole('heading', { level: 1, name: 'Blocked drain' })
     expect(screen.queryByRole('button', { name: 'Start work' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Mark as resolved' })).not.toBeInTheDocument()
+  })
+
+  it('still offers work steps on a hidden report, with a notice', async () => {
+    mockBackend({ issue: { is_hidden: true } })
+    renderApp('/staff/issues/5')
+
+    expect(await screen.findByText(/hidden from the public after moderation/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start work' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'View the public page' })).not.toBeInTheDocument()
   })
 
   it('explains when a report is not theirs to manage', async () => {
@@ -218,5 +234,179 @@ describe('Staff report page', () => {
 
     expect(await screen.findByRole('heading', { level: 2, name: 'काम सुरु गर्नुहोस्' })).toBeInTheDocument()
     expect(await screen.findByText('प्राथमिकता मध्यम → उच्च')).toBeInTheDocument()
+  })
+})
+
+describe('Admin steps', () => {
+  function body(fetchMock: ReturnType<typeof mockApi>, method: string, path: string) {
+    const found = calls(fetchMock, method, path)
+    return found.length ? JSON.parse(String(found.at(-1)![1]?.body)) : undefined
+  }
+
+  it('starts the review of a submitted report', async () => {
+    const user = userEvent.setup()
+    const fetchMock = mockBackend({ user: ADMIN, issue: { status: 'Submitted', assigned_to: null, assigned_to_details: null } })
+    renderApp('/staff/issues/5')
+
+    const card = within((await screen.findByRole('heading', { level: 3, name: 'Start the review' })).closest('form')!)
+    await user.type(card.getByRole('textbox', { name: 'Remarks (optional)' }), 'Looking into it.')
+    await user.click(card.getByRole('button', { name: 'Start review' }))
+
+    await waitFor(() => expect(body(fetchMock, 'PATCH', '/api/issues/5/admin-status/')).toEqual({ status: 'Under Review', remarks: 'Looking into it.' }))
+  })
+
+  it('assigns an unassigned report, listing staff with their open reports', async () => {
+    const user = userEvent.setup()
+    const fetchMock = mockBackend({ user: ADMIN, issue: { status: 'Under Review', assigned_to: null, assigned_to_details: null } })
+    renderApp('/staff/issues/5')
+
+    const select = await screen.findByRole('combobox', { name: 'Staff member' })
+    expect(within(select).getByRole('option', { name: 'Maya Gurung (0 open reports)' })).toBeInTheDocument()
+    expect(within(select).getByRole('option', { name: 'Hari Staff (1 open report)' })).toBeInTheDocument()
+    const assign = screen.getByRole('button', { name: 'Assign' })
+    expect(assign).toBeDisabled()
+
+    await user.selectOptions(select, '22')
+    await user.click(assign)
+
+    await waitFor(() => expect(body(fetchMock, 'PATCH', '/api/issues/5/assign/')).toEqual({ assigned_to: 22 }))
+  })
+
+  it('reassigns only to someone new', async () => {
+    const user = userEvent.setup()
+    const fetchMock = mockBackend({ user: ADMIN, issue: { status: 'In Progress' } })
+    renderApp('/staff/issues/5')
+
+    const select = await screen.findByRole('combobox', { name: 'Staff member' })
+    expect(select).toHaveValue('20')
+    expect(screen.getByRole('button', { name: 'Reassign' })).toBeDisabled()
+
+    await user.selectOptions(select, '21')
+    await user.click(screen.getByRole('button', { name: 'Reassign' }))
+
+    await waitFor(() => expect(body(fetchMock, 'PATCH', '/api/issues/5/assign/')).toEqual({ assigned_to: 21 }))
+  })
+
+  it('says when the municipality has no staff', async () => {
+    mockBackend({ user: ADMIN, answer: (path) => (path === '/api/issues/5/assignable-staff/' ? [] : undefined) })
+    renderApp('/staff/issues/5')
+
+    expect(await screen.findByText('This municipality has no active staff accounts yet.')).toBeInTheDocument()
+  })
+
+  it('changes the priority with remarks', async () => {
+    const user = userEvent.setup()
+    const fetchMock = mockBackend({ user: ADMIN })
+    renderApp('/staff/issues/5')
+
+    const card = within((await screen.findByRole('heading', { level: 3, name: 'Change priority' })).closest('form')!)
+    expect(card.getByRole('button', { name: 'Save priority' })).toBeDisabled()
+    await user.selectOptions(card.getByRole('combobox', { name: 'Priority' }), 'Urgent')
+    await user.type(card.getByRole('textbox', { name: 'Remarks (optional)' }), 'Water is rising.')
+    await user.click(card.getByRole('button', { name: 'Save priority' }))
+
+    await waitFor(() => expect(body(fetchMock, 'PATCH', '/api/issues/5/priority/')).toEqual({ priority: 'Urgent', remarks: 'Water is rising.' }))
+  })
+
+  it('shows the backend message when a step is refused', async () => {
+    const user = userEvent.setup()
+    mockBackend({
+      user: ADMIN,
+      answer: (path) => (path === '/api/issues/5/assign/' ? jsonResponse(400, { assigned_to: ['The selected user is inactive.'] }) : undefined),
+    })
+    renderApp('/staff/issues/5')
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Staff member' }), '21')
+    await user.click(screen.getByRole('button', { name: 'Reassign' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The selected user is inactive.')
+  })
+
+  describe('a resolved report', () => {
+    function resolvedHistory(resolvedAt: string) {
+      return [
+        ...HISTORY.statuses,
+        { id: 3, previous_status: 'In Progress', new_status: 'Resolved', entry_type: 'Status Change', changed_by: { id: 20, full_name: 'Hari Staff', role: 'Municipality Staff' }, remarks: '', created_at: resolvedAt },
+      ]
+    }
+
+    it('cannot be closed while the reporter can still ask to reopen it', async () => {
+      mockBackend({
+        user: ADMIN,
+        issue: { status: 'Resolved' },
+        answer: (path) => (path === '/api/issues/5/status-history/' ? resolvedHistory(new Date(Date.now() - 2 * 86400000).toISOString()) : undefined),
+      })
+      renderApp('/staff/issues/5')
+
+      expect(await screen.findByText(/can ask to reopen this report until/)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Close the report' })).toBeDisabled()
+      // Finished reports cannot be reassigned or reprioritised.
+      expect(screen.queryByRole('combobox', { name: 'Staff member' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Save priority' })).not.toBeInTheDocument()
+    })
+
+    it('is closed after the reopening window', async () => {
+      const user = userEvent.setup()
+      const fetchMock = mockBackend({
+        user: ADMIN,
+        issue: { status: 'Resolved' },
+        answer: (path) => (path === '/api/issues/5/status-history/' ? resolvedHistory('2026-12-01T06:00:00Z') : undefined),
+      })
+      renderApp('/staff/issues/5')
+
+      await user.click(await screen.findByRole('button', { name: 'Close the report' }))
+
+      await waitFor(() => expect(body(fetchMock, 'PATCH', '/api/issues/5/admin-status/')).toEqual({ status: 'Closed', remarks: '' }))
+    })
+
+    it('lets the admin decide on a request to reopen it', async () => {
+      const user = userEvent.setup()
+      const fetchMock = mockBackend({
+        user: ADMIN,
+        issue: { status: 'Resolved' },
+        answer: (path, _request, url) => {
+          if (path === '/api/issues/reopen-requests/') {
+            expect(url.searchParams.get('status')).toBe('Pending')
+            expect(url.searchParams.get('issue')).toBe('5')
+            return page([{ id: 9, issue: { id: 5, title: 'Blocked drain', status: 'Resolved', priority: 'High' }, requested_by: { id: 3, full_name: 'Ram Thapa', role: 'Registered User' }, reason: 'It is blocked again.', status: 'Pending', created_at: '2026-12-20T06:00:00Z' }])
+          }
+          if (path === '/api/issues/reopen-requests/9/review/') return { id: 9 }
+          return undefined
+        },
+      })
+      renderApp('/staff/issues/5')
+
+      expect(await screen.findByText('It is blocked again.')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Close the report' })).not.toBeInTheDocument()
+      await user.type(screen.getByRole('textbox', { name: 'Reply to the reporter (optional)' }), 'We will check again.')
+      await user.click(screen.getByRole('button', { name: 'Reopen the report' }))
+
+      await waitFor(() => expect(body(fetchMock, 'PATCH', '/api/issues/reopen-requests/9/review/')).toEqual({ status: 'Approved', review_remarks: 'We will check again.' }))
+    })
+  })
+
+  it('offers nothing on a closed report or to staff', async () => {
+    mockBackend({ user: ADMIN, issue: { status: 'Closed' } })
+    const first = renderApp('/staff/issues/5')
+    await screen.findByRole('heading', { level: 1, name: 'Blocked drain' })
+    expect(screen.queryByRole('heading', { name: 'Manage this report' })).not.toBeInTheDocument()
+    first.unmount()
+
+    mockBackend({ user: STAFF })
+    renderApp('/staff/issues/5')
+    await screen.findByRole('heading', { level: 1, name: 'Blocked drain' })
+    expect(screen.queryByRole('heading', { name: 'Manage this report' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the report on screen while it reloads after a change', async () => {
+    const user = userEvent.setup()
+    mockBackend({ user: ADMIN, issue: { status: 'In Progress' } })
+    renderApp('/staff/issues/5')
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Staff member' }), '21')
+    await user.click(screen.getByRole('button', { name: 'Reassign' }))
+
+    expect(screen.queryByText('Loading report…')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Blocked drain' })).toBeInTheDocument()
   })
 })

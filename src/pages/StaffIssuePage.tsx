@@ -6,6 +6,7 @@ import { Link, useParams } from 'react-router'
 import { ErrorMessage } from '../components/forms/ErrorMessage'
 import { IssuePhotos } from '../components/issues/IssuePhotos'
 import { StatusBadge } from '../components/issues/StatusBadge'
+import { AdminActions } from '../components/staff/AdminActions'
 import { PriorityBadge } from '../components/staff/PriorityBadge'
 import { StaffHistory } from '../components/staff/StaffHistory'
 import { StaffOnly } from '../components/staff/StaffOnly'
@@ -15,7 +16,7 @@ import { ApiError } from '../lib/api'
 import { formatDate, formatNumber } from '../lib/dates'
 import { REGISTER_DIGITS } from '../lib/issues'
 import { usePreferences } from '../lib/preferences'
-import { getIssueHistory, getStaffIssue, type StaffIssue } from '../lib/staff'
+import { getIssueHistory, getStaffIssue, type IssueHistory, type StaffIssue } from '../lib/staff'
 import { useAsync } from '../lib/useAsync'
 
 const LocationView = lazy(() => import('../components/staff/LocationView').then((module) => ({ default: module.LocationView })))
@@ -58,6 +59,26 @@ function StaffIssue() {
   const [version, setVersion] = useState(0)
   const issue = useAsync((signal) => getStaffIssue(id, signal), [id, version])
   const history = useAsync((signal) => getIssueHistory(id, signal), [id, version])
+  // Keep showing the report while it reloads after a change, so the page does not jump.
+  const [shown, setShown] = useState<{ issue: StaffIssue | null; history: IssueHistory | null }>({ issue: null, history: null })
+  if (issue.status === 'success' && issue.data !== shown.issue) setShown((last) => ({ ...last, issue: issue.data }))
+  if (history.status === 'success' && history.data !== shown.history) setShown((last) => ({ ...last, history: history.data }))
+  const current = issue.status === 'success' ? issue.data : issue.status === 'loading' && shown.issue?.id === id ? shown.issue : null
+  let currentHistory: IssueHistory | null = null
+  if (history.status === 'success') currentHistory = history.data
+  else if (history.status === 'loading' && current && shown.history) currentHistory = shown.history
+
+  if (current) {
+    return (
+      <StaffIssueDetails
+        issue={current}
+        history={currentHistory}
+        historyFailed={history.status === 'error'}
+        onChanged={() => setVersion((value) => value + 1)}
+        version={version}
+      />
+    )
+  }
 
   if (issue.status === 'loading') {
     return (
@@ -85,12 +106,14 @@ function StaffIssue() {
     )
   }
 
-  return <StaffIssueDetails issue={issue.data} history={history} onChanged={() => setVersion((value) => value + 1)} version={version} />
+  return null
 }
 
-function StaffIssueDetails({ issue, history, onChanged, version }: {
+function StaffIssueDetails({ issue, history, historyFailed, onChanged, version }: {
   issue: StaffIssue
-  history: ReturnType<typeof useAsync<Awaited<ReturnType<typeof getIssueHistory>>>>
+  /** Null while it loads or if it failed. */
+  history: IssueHistory | null
+  historyFailed: boolean
   onChanged: () => void
   version: number
 }) {
@@ -140,6 +163,7 @@ function StaffIssueDetails({ issue, history, onChanged, version }: {
       <div className="grid grid-cols-1 gap-gutter-xl lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-gutter-xl">
           <WorkActions issue={issue} onDone={onChanged} />
+          <AdminActions issue={issue} history={history} version={version} onDone={onChanged} />
           <section aria-labelledby="staff-description" className="flex flex-col gap-gutter-sm">
             <h2 id="staff-description" className="text-title-lg text-teal">{t('issueDetail.description')}</h2>
             <p className="text-body-lg whitespace-pre-line text-pretty text-body">{issue.description}</p>
@@ -161,9 +185,9 @@ function StaffIssueDetails({ issue, history, onChanged, version }: {
 
         <aside aria-labelledby="staff-history" className="flex flex-col gap-gutter-md self-start rounded-lg border border-line bg-surface p-gutter-md sm:p-gutter-lg">
           <h2 id="staff-history" className="text-title-lg text-ink">{t('staff.historyHeading')}</h2>
-          {history.status === 'loading' && <p className="text-body-md text-muted">{t('home.finder.loading')}</p>}
-          {history.status === 'error' && <ErrorMessage size="md">{t('staff.historyError')}</ErrorMessage>}
-          {history.status === 'success' && <StaffHistory issue={issue} history={history.data} />}
+          {history && <StaffHistory issue={issue} history={history} />}
+          {!history && historyFailed && <ErrorMessage size="md">{t('staff.historyError')}</ErrorMessage>}
+          {!history && !historyFailed && <p className="text-body-md text-muted">{t('home.finder.loading')}</p>}
         </aside>
       </div>
     </div>
