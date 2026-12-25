@@ -1,7 +1,7 @@
 import { vi } from 'vitest'
 
 import type { AuthUser } from '../lib/auth'
-import type { Paginated, PublicIssue } from '../lib/types'
+import type { Paginated, PublicIssue, PublicIssueDetail } from '../lib/types'
 
 /** What a mocked endpoint returns: a JSON body, or a full Response. */
 export type MockResult = unknown | Response
@@ -110,6 +110,18 @@ export function makeIssue(overrides: Partial<PublicIssue> = {}): PublicIssue {
     downvote_count: 0,
     created_at: '2026-12-12T06:00:00Z',
     updated_at: '2026-12-12T06:00:00Z',
+    ...overrides,
+  }
+}
+
+/** A public issue as the detail endpoint returns it, for a visitor with no relationship to it. */
+export function makeIssueDetail(overrides: Partial<PublicIssueDetail> = {}): PublicIssueDetail {
+  return {
+    ...makeIssue(),
+    user_vote: null,
+    is_subscribed: false,
+    has_flagged: false,
+    is_reporter: false,
     ...overrides,
   }
 }

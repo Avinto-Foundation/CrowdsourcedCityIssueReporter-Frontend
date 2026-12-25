@@ -165,7 +165,7 @@ export async function countMunicipalities(signal?: AbortSignal): Promise<number>
 const MAX_PAGES = 20
 
 /** Get every item of a paginated list, page by page. */
-async function listAllPages<T>(path: string, query: Record<string, number>, signal?: AbortSignal): Promise<T[]> {
+export async function listAllPages<T>(path: string, query: Record<string, number>, signal?: AbortSignal): Promise<T[]> {
   const items: T[] = []
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const result = await apiFetch<Paginated<T>>(path, { query: { ...query, page }, signal })

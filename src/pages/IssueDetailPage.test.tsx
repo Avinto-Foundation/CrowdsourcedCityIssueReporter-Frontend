@@ -3,21 +3,18 @@ import { describe, expect, it } from 'vitest'
 
 import i18n from '../i18n'
 import type { IssueImage, PublicIssueDetail, StatusHistoryEntry } from '../lib/types'
-import { guestAuth, jsonResponse, makeIssue, mockApi, page, type MockResult } from '../test/mockApi'
+import { guestAuth, jsonResponse, makeIssueDetail, mockApi, page, type MockResult } from '../test/mockApi'
 import { renderApp } from '../test/renderApp'
 
-const issue: PublicIssueDetail = {
-  ...makeIssue({
-    id: 5,
-    title: 'Blocked drain on Jawalakhel road',
-    description: 'Water collects after every rain.\nThe drain cover is broken.',
-    status: 'In Progress',
-    upvote_count: 3,
-    created_at: '2026-12-10T06:00:00Z',
-    updated_at: '2026-12-20T06:00:00Z',
-  }),
-  user_vote: null,
-}
+const issue: PublicIssueDetail = makeIssueDetail({
+  id: 5,
+  title: 'Blocked drain on Jawalakhel road',
+  description: 'Water collects after every rain.\nThe drain cover is broken.',
+  status: 'In Progress',
+  upvote_count: 3,
+  created_at: '2026-12-10T06:00:00Z',
+  updated_at: '2026-12-20T06:00:00Z',
+})
 
 function photo(id: number, type: IssueImage['image_type']): IssueImage {
   return { id, issue: 5, uploaded_by: 4, file_name: `${id}.jpg`, content_type: 'image/jpeg', image_type: type, uploaded_at: '2026-12-10T06:00:00Z' }

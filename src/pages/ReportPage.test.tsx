@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuthUser } from '../lib/auth'
 import type { LatLng } from '../lib/issues'
-import { jsonResponse, makeIssue, makeUser, mockApi, page, type MockRequest, type MockResult } from '../test/mockApi'
+import { jsonResponse, makeIssue, makeIssueDetail, makeUser, mockApi, page, type MockRequest, type MockResult } from '../test/mockApi'
 import { renderApp } from '../test/renderApp'
 
 // The map needs a real browser, so a button stands in for it.
@@ -62,7 +62,7 @@ function mockBackend({ user = makeUser(), create, upload, duplicates }: Options 
     if (path === '/api/issues/check-duplicates/') return duplicates ?? { radius_meters: 100, count: 0, possible_duplicates: [] }
     if (path === '/api/issues/create/') return create ? create(request) : jsonResponse(201, makeIssue({ id: 42, title: 'Broken streetlight' }))
     if (path === '/api/issues/42/images/') return request.method === 'POST' ? (upload ? upload() : jsonResponse(201, {})) : page([])
-    if (path === '/api/issues/42/') return { ...makeIssue({ id: 42, title: 'Broken streetlight', status: 'Submitted' }), user_vote: null }
+    if (path === '/api/issues/42/') return makeIssueDetail({ id: 42, title: 'Broken streetlight', status: 'Submitted', is_reporter: true })
     if (path === '/api/issues/42/status-history/') return []
     if (path.endsWith('/images/')) return page([])
     return jsonResponse(404, { detail: 'Not found.' })
