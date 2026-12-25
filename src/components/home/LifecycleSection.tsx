@@ -37,7 +37,7 @@ export function LifecycleSection() {
               </span>
               <div className="flex flex-col gap-1 pb-gutter-xs lg:pr-gutter-sm">
                 <h3 className="text-title-md text-ink">{t(`status.${status}`)}</h3>
-                <p className="text-label-sm text-pretty text-muted">{t(`home.lifecycle.steps.${status}`)}</p>
+                <p className="text-body-sm text-pretty text-muted">{t(`home.lifecycle.steps.${status}`)}</p>
               </div>
             </li>
           )
