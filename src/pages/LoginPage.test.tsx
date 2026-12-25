@@ -63,7 +63,7 @@ describe('LoginPage', () => {
 
     await fillAndSubmit('sita', 'valley-pass-2026')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Coming soon' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Report an issue' })).toBeInTheDocument()
   })
 
   it('ignores a return address outside the site', async () => {

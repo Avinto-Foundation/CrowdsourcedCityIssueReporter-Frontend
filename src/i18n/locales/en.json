@@ -113,6 +113,86 @@
     "reopenRejected": "Reopening request declined",
     "historyError": "The progress could not be loaded. Please try again later."
   },
+  "report": {
+    "title": "Report an issue",
+    "description": "Tell the municipality what needs fixing and exactly where. Your report will be public, but your name is never shown.",
+    "staffTitle": "Reporting is for residents",
+    "staffMessage": "Staff and administrator accounts cannot report issues. Log in with a resident account to report one.",
+    "staffLink": "Go to the issue list",
+    "where": {
+      "heading": "Where is the problem?",
+      "description": "Choose the ward, then mark the exact spot on the map."
+    },
+    "location": {
+      "label": "Exact location",
+      "hint": "Tap or click the map to drop the pin, then drag it to the exact spot.",
+      "useMine": "Use my location",
+      "locating": "Finding your location…",
+      "pinCentre": "Put the pin in the middle of the map",
+      "mapLabel": "Map for choosing the location. Click to place the pin.",
+      "pinLabel": "Problem location. Drag to move.",
+      "placed": "Pin placed at {{lat}}, {{lng}}.",
+      "notPlaced": "No pin placed yet.",
+      "denied": "Your browser did not share your location. Place the pin on the map instead.",
+      "unavailable": "Your location could not be found. Place the pin on the map instead.",
+      "outside": "Your location is outside the Kathmandu Valley. Civic Valley only covers Kathmandu, Lalitpur and Bhaktapur, so place the pin on the map.",
+      "outsideMap": "That spot is outside the Kathmandu Valley. Place the pin within Kathmandu, Lalitpur or Bhaktapur."
+    },
+    "what": {
+      "heading": "What is the problem?",
+      "description": "Choose the type of problem and describe it so staff can find and fix it."
+    },
+    "category": "Type of problem",
+    "fields": {
+      "title": "Title",
+      "description": "Description"
+    },
+    "hints": {
+      "title": "A short summary, for example \"Broken streetlight outside the ward office\".",
+      "description": "What is wrong, how bad it is, and any landmark that helps find it."
+    },
+    "photos": {
+      "heading": "Photos",
+      "description": "Up to 3 photos help staff see the problem. They are optional.",
+      "add": "Add photos",
+      "addMore": "Add another photo",
+      "hint": "JPEG, PNG or WebP. Large photos are made smaller, and hidden details such as the GPS position stored by your camera are removed.",
+      "remove": "Remove photo {{number}}",
+      "previewAlt": "Photo {{number}} you chose",
+      "processing": "Preparing photo…",
+      "tooMany": "You can add up to 3 photos. Remove one to add another.",
+      "type": "\"{{name}}\" is not a JPEG, PNG or WebP photo.",
+      "unreadable": "\"{{name}}\" could not be opened. Try another photo.",
+      "tooLarge": "\"{{name}}\" is too large even after making it smaller. Try another photo."
+    },
+    "duplicates": {
+      "heading_one": "A similar report is nearby",
+      "heading_other": "{{number}} similar reports are nearby",
+      "description": "These reports of the same type are within {{radius}} metres. If one is your problem, you can follow it instead of reporting it again. Otherwise, carry on.",
+      "distance": "{{distance}} m away",
+      "opensInNewTab": "(opens in a new tab)"
+    },
+    "submit": "Submit report",
+    "submitting": "Submitting report…",
+    "uploadingPhotos": "Uploading photos…",
+    "errors": {
+      "ward": "Choose the ward.",
+      "location": "Place the pin on the map.",
+      "category": "Choose the type of problem.",
+      "title": "Enter a title.",
+      "description": "Describe the problem.",
+      "tooLong": "This is too long.",
+      "outside": "The location must be within the Kathmandu Valley (Kathmandu, Lalitpur or Bhaktapur).",
+      "forbidden": "This account cannot report issues.",
+      "categoryUnavailable": "The types of problem could not be loaded. Please try again later."
+    }
+  },
+  "submitted": {
+    "title": "Your report has been submitted",
+    "message": "Its register number is {{number}}. Municipal staff will review it, and you can follow its progress on this page.",
+    "photosFailed_one": "{{number}} photo could not be uploaded.",
+    "photosFailed_other": "{{number}} photos could not be uploaded."
+  },
   "home": {
     "hero": {
       "heading": "Report what needs fixing in your neighbourhood.",

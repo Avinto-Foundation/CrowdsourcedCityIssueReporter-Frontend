@@ -1,8 +1,9 @@
 import { ArrowLeft, ThumbsUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 
 import { ErrorMessage } from '../components/forms/ErrorMessage'
+import { FormAlert } from '../components/forms/FormAlert'
 import { StatusBadge } from '../components/issues/StatusBadge'
 import { STATUS_DOT } from '../components/issues/statusStyles'
 import { textLinkClass } from '../components/ui/buttonStyles'
@@ -12,6 +13,7 @@ import { getIssue, issueImageUrl, listIssueImages, listStatusHistory, REGISTER_D
 import { usePreferences } from '../lib/preferences'
 import { ISSUE_STATUSES, type IssueImage, type IssueStatus, type PublicIssueDetail } from '../lib/types'
 import { useAsync } from '../lib/useAsync'
+import type { SubmittedState } from './ReportPage'
 
 const never = () => new Promise<never>(() => {})
 
@@ -162,6 +164,23 @@ function Timeline({ issue }: { issue: PublicIssueDetail }) {
   )
 }
 
+/** Confirmation shown once, right after the resident sends the report. */
+function SubmittedNotice({ issue }: { issue: PublicIssueDetail }) {
+  const { t } = useTranslation()
+  const { language } = usePreferences()
+  const state = useLocation().state as Partial<SubmittedState> | null
+  if (!state?.submitted) return null
+  const failed = state.photosFailed ?? 0
+
+  return (
+    <FormAlert tone="success">
+      <p className="font-semibold">{t('submitted.title')}</p>
+      <p>{t('submitted.message', { number: t('issue.number', { number: formatNumber(issue.id, language, REGISTER_DIGITS) }) })}</p>
+      {failed > 0 && <p className="text-wine">{t('submitted.photosFailed', { count: failed, number: formatNumber(failed, language) })}</p>}
+    </FormAlert>
+  )
+}
+
 function IssueDetails({ issue }: { issue: PublicIssueDetail }) {
   const { t } = useTranslation()
   const { language, calendar } = usePreferences()
@@ -182,6 +201,7 @@ function IssueDetails({ issue }: { issue: PublicIssueDetail }) {
   return (
     <article className={pageClass}>
       <BackLink />
+      <SubmittedNotice issue={issue} />
 
       <header className="flex flex-col gap-gutter-md">
         <div className="flex flex-wrap items-center gap-gutter-sm">

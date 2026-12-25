@@ -2,7 +2,19 @@
  * Backend calls for issues, categories and geography.
  */
 import { apiFetch, buildUrl } from './api'
-import type { Category, District, IssueImage, IssueStatus, Municipality, Paginated, PublicIssue, PublicIssueDetail, StatusHistoryEntry, Ward } from './types'
+import type {
+  Category,
+  District,
+  DuplicateCheckResult,
+  IssueImage,
+  IssueStatus,
+  Municipality,
+  Paginated,
+  PublicIssue,
+  PublicIssueDetail,
+  StatusHistoryEntry,
+  Ward,
+} from './types'
 
 /** Report numbers are shown with leading zeros, like entries in a ward office register. */
 export const REGISTER_DIGITS = 4
@@ -84,6 +96,52 @@ export function listIssueImages(issueId: number, signal?: AbortSignal): Promise<
 /** URL of a photo's image file, for use in an `<img>` element. */
 export function issueImageUrl(imageId: number): string {
   return buildUrl(`/issues/images/${imageId}/`)
+}
+
+/** The location of a new report, as latitude and longitude in degrees. */
+export interface LatLng {
+  lat: number
+  lng: number
+}
+
+/** What a resident sends to report an issue. */
+export interface NewIssue {
+  category: number
+  ward: number
+  title: string
+  description: string
+  location: LatLng
+}
+
+/** The backend stores coordinates with 6 decimal places (about 10 cm) and rejects more. */
+function coordinate(value: number): number {
+  return Math.round(value * 1e6) / 1e6
+}
+
+/** Report a new issue. Only registered users can; staff and admins get a 403. */
+export function createIssue(issue: NewIssue): Promise<PublicIssue> {
+  const { location, ...fields } = issue
+  return apiFetch('/issues/create/', {
+    method: 'POST',
+    body: { ...fields, latitude: coordinate(location.lat), longitude: coordinate(location.lng) },
+  })
+}
+
+/** Attach one of the reporter's photos (at most 3) to their new report. */
+export function uploadReportPhoto(issueId: number, photo: Blob, fileName: string): Promise<IssueImage> {
+  const body = new FormData()
+  body.append('image', photo, fileName)
+  body.append('image_type', 'Reporter')
+  return apiFetch(`/issues/${issueId}/images/`, { method: 'POST', body })
+}
+
+/** Find public reports in the same category near a location. */
+export function checkDuplicates(category: number, location: LatLng, signal?: AbortSignal): Promise<DuplicateCheckResult> {
+  return apiFetch('/issues/check-duplicates/', {
+    method: 'POST',
+    body: { category, latitude: coordinate(location.lat), longitude: coordinate(location.lng) },
+    signal,
+  })
 }
 
 /** List the active issue categories. */

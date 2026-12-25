@@ -29,10 +29,16 @@ describe('App routes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Browse issues' })).toBeInTheDocument()
   })
 
-  it.each(['/map', '/report'])('shows a coming-soon page at %s', (path) => {
-    renderAt(path)
+  it('shows a coming-soon page at /map', () => {
+    renderAt('/map')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Coming soon' })).toBeInTheDocument()
+  })
+
+  it('sends guests from /report to log in', async () => {
+    renderAt('/report')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
   })
 
   it.each([['/login', 'Log in'], ['/register', 'Create an account']])('shows the account page at %s', (path, heading) => {

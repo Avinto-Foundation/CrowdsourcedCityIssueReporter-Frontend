@@ -65,6 +65,18 @@ export interface StatusHistoryEntry {
   created_at: string
 }
 
+/** A nearby report in the same category, from the duplicate check. */
+export interface PossibleDuplicate {
+  issue: PublicIssue
+  distance_meters: number
+}
+
+export interface DuplicateCheckResult {
+  radius_meters: number
+  count: number
+  possible_duplicates: PossibleDuplicate[]
+}
+
 export interface IssueImage {
   id: number
   issue: number

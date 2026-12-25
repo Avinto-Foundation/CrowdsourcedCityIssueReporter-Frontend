@@ -52,7 +52,7 @@ export function WardFinder() {
       fields[firstMissing].current?.focus()
       return
     }
-    navigate(`/report?ward=${ward}`)
+    navigate(`/report?district=${district}&municipality=${municipality}&ward=${ward}`)
   }
 
   const errorFor = (step: Step) => (missing === step ? t(`home.finder.errors.${step}`) : undefined)
