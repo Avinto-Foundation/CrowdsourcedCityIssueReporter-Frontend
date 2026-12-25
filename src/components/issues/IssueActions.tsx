@@ -7,6 +7,7 @@ import { formatNumber } from '../../lib/dates'
 import { followIssue, removeVote, supportIssue, unfollowIssue } from '../../lib/interactions'
 import { usePreferences } from '../../lib/preferences'
 import { useSession } from '../../lib/session'
+import { isStaff } from '../../lib/staff'
 import type { PublicIssueDetail } from '../../lib/types'
 import { ErrorMessage } from '../forms/ErrorMessage'
 import { actionError, useCanInteract } from './interactionUtils'
@@ -43,7 +44,8 @@ function ToggleButton({ pressed, busy, onClick, icon, label }: { pressed: boolea
 
 /**
  * Support, the support count, and Follow, under the description. Guests see
- * the count and a link to log in; staff accounts see only the count.
+ * the count and a link to log in; staff accounts see the count and a link
+ * to manage the report in their workspace.
  */
 export function IssueActions({ issue }: { issue: PublicIssueDetail }) {
   const { t } = useTranslation()
@@ -106,6 +108,9 @@ export function IssueActions({ issue }: { issue: PublicIssueDetail }) {
           <p className="text-body-sm text-muted">
             {t('actions.signIn')} <SignInLink>{t('actions.signInLink')}</SignInLink>
           </p>
+        )}
+        {isStaff(user) && (
+          <Link to={`/staff/issues/${issue.id}`} className={`self-start text-label-lg ${textLinkClass}`}>{t('staff.manage')}</Link>
         )}
       </div>
     )

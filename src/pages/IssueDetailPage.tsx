@@ -7,15 +7,16 @@ import { FormAlert } from '../components/forms/FormAlert'
 import { FlagIssue } from '../components/issues/FlagIssue'
 import { IssueActions } from '../components/issues/IssueActions'
 import { IssueComments } from '../components/issues/IssueComments'
+import { IssuePhotos } from '../components/issues/IssuePhotos'
 import { ResolvedFollowUp } from '../components/issues/ResolvedFollowUp'
 import { StatusBadge } from '../components/issues/StatusBadge'
 import { STATUS_DOT } from '../components/issues/statusStyles'
 import { textLinkClass } from '../components/ui/buttonStyles'
 import { ApiError } from '../lib/api'
 import { formatDate, formatNumber } from '../lib/dates'
-import { getIssue, issueImageUrl, listIssueImages, listStatusHistory, REGISTER_DIGITS } from '../lib/issues'
+import { getIssue, listStatusHistory, REGISTER_DIGITS } from '../lib/issues'
 import { usePreferences } from '../lib/preferences'
-import { ISSUE_STATUSES, type IssueImage, type IssueStatus, type PublicIssueDetail } from '../lib/types'
+import { ISSUE_STATUSES, type IssueStatus, type PublicIssueDetail } from '../lib/types'
 import { useAsync } from '../lib/useAsync'
 import type { SubmittedState } from './ReportPage'
 
@@ -35,67 +36,6 @@ function BackLink() {
 }
 
 /** A group of photos; each opens at full size in a new tab. */
-function PhotoGroup({ heading, photos, altKey, title }: { heading: string; photos: IssueImage[]; altKey: string; title: string }) {
-  const { t } = useTranslation()
-  const { language } = usePreferences()
-
-  return (
-    <div className="flex flex-col gap-gutter-sm">
-      <h3 className="text-title-md text-ink">{heading}</h3>
-      <ul className="grid grid-cols-2 gap-gutter-sm sm:grid-cols-3">
-        {photos.map((photo, index) => (
-          <li key={photo.id}>
-            <a
-              href={issueImageUrl(photo.id)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block aspect-[4/3] overflow-hidden rounded-sm border border-line bg-subtle transition-opacity duration-150 hover:opacity-90"
-            >
-              <img
-                src={issueImageUrl(photo.id)}
-                alt={t(altKey, { number: formatNumber(index + 1, language), title })}
-                loading="lazy"
-                className="h-full w-full object-cover"
-              />
-              <span className="sr-only"> ({t('issueDetail.openPhoto')})</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-function Photos({ issue }: { issue: PublicIssueDetail }) {
-  const { t } = useTranslation()
-  const images = useAsync((signal) => listIssueImages(issue.id, signal), [issue.id])
-
-  let content
-  if (images.status === 'loading') {
-    content = <div className="aspect-[4/3] w-full animate-pulse rounded-sm bg-subtle motion-reduce:animate-none sm:aspect-[3/1]" />
-  } else if (images.status === 'error') {
-    content = <ErrorMessage size="md">{t('issueDetail.photosError')}</ErrorMessage>
-  } else {
-    const reporter = images.data.results.filter((image) => image.image_type === 'Reporter')
-    const progress = images.data.results.filter((image) => image.image_type === 'Progress')
-    content = reporter.length + progress.length === 0
-      ? <p className="text-body-md text-muted">{t('issueDetail.noPhotos')}</p>
-      : (
-        <>
-          {reporter.length > 0 && <PhotoGroup heading={t('issueDetail.reporterPhotos')} photos={reporter} altKey="issueDetail.photoAlt" title={issue.title} />}
-          {progress.length > 0 && <PhotoGroup heading={t('issueDetail.progressPhotos')} photos={progress} altKey="issueDetail.progressPhotoAlt" title={issue.title} />}
-        </>
-      )
-  }
-
-  return (
-    <section aria-labelledby="photos-heading" className="flex flex-col gap-gutter-md">
-      <h2 id="photos-heading" className="text-title-lg text-teal">{t('issueDetail.photos')}</h2>
-      {content}
-    </section>
-  )
-}
-
 interface TimelineEntry {
   key: string
   status: IssueStatus
@@ -242,7 +182,7 @@ function IssueDetails({ issue }: { issue: PublicIssueDetail }) {
           </section>
           <IssueActions issue={issue} />
           <ResolvedFollowUp issue={issue} />
-          <Photos issue={issue} />
+          <IssuePhotos issueId={issue.id} title={issue.title} />
           <IssueComments issueId={issue.id} hidden={issue.is_hidden} />
           <FlagIssue issue={issue} />
         </div>

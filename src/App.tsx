@@ -17,6 +17,8 @@ import { VerifyEmailPage } from './pages/VerifyEmailPage'
 // Larger pages load when first opened, keeping the first download small.
 const IssueDetailPage = lazy(() => import('./pages/IssueDetailPage').then((module) => ({ default: module.IssueDetailPage })))
 const MapPage = lazy(() => import('./pages/MapPage').then((module) => ({ default: module.MapPage })))
+const StaffIssuePage = lazy(() => import('./pages/StaffIssuePage').then((module) => ({ default: module.StaffIssuePage })))
+const StaffPage = lazy(() => import('./pages/StaffPage').then((module) => ({ default: module.StaffPage })))
 const ReportPage = lazy(() => import('./pages/ReportPage').then((module) => ({ default: module.ReportPage })))
 
 export default function App() {
@@ -30,6 +32,8 @@ export default function App() {
             <Route path="issues/:issueId" element={<IssueDetailPage />} />
             <Route path="report" element={<ReportPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="staff" element={<StaffPage />} />
+            <Route path="staff/issues/:issueId" element={<StaffIssuePage />} />
             <Route path="map" element={<MapPage />} />
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
             <Route path="reset-password" element={<ResetPasswordPage />} />
