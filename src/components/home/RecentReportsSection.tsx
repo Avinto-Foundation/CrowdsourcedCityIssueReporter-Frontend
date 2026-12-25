@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 
 import { formatDate, formatNumber } from '../../lib/dates'
 import { districtId, VALLEY_DISTRICTS, type DistrictKey } from '../../lib/districts'
-import { listDistricts, listIssues } from '../../lib/issues'
+import { listDistricts, listIssues, REGISTER_DIGITS } from '../../lib/issues'
 import { usePreferences } from '../../lib/preferences'
 import type { PublicIssue } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
@@ -15,8 +15,6 @@ import { ErrorMessage } from '../forms/ErrorMessage'
 
 const RECENT_COUNT = 6
 
-/** Report numbers are shown with leading zeros, like entries in a ward office register. */
-const REGISTER_DIGITS = 4
 
 type Filter = 'all' | DistrictKey
 

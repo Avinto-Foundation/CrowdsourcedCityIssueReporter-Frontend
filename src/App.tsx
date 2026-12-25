@@ -6,6 +6,7 @@ import { SessionProvider } from './lib/session'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
+import { IssuesPage } from './pages/IssuesPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -19,8 +20,8 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
+            <Route path="issues" element={<IssuesPage />} />
             {/* Pages still to be built; each is replaced as it is added. */}
-            <Route path="issues" element={<ComingSoonPage />} />
             <Route path="issues/:issueId" element={<ComingSoonPage />} />
             <Route path="map" element={<ComingSoonPage />} />
             <Route path="report" element={<ComingSoonPage />} />
