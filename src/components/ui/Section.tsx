@@ -12,7 +12,9 @@ interface SectionProps {
 
 /**
  * A homepage section: heading, optional description and action, then content.
- * Every section uses the same width, spacing and heading style.
+ * Every section uses the same width, spacing and heading style. Sections
+ * alternate white and paper backgrounds, which is enough to separate them,
+ * so they have no border lines and only moderate padding.
  */
 export function Section({ id, heading, description, action, tone = 'paper', children }: SectionProps) {
   const headingId = `${id}-heading`
@@ -21,7 +23,7 @@ export function Section({ id, heading, description, action, tone = 'paper', chil
     <section
       id={id}
       aria-labelledby={headingId}
-      className={`scroll-mt-20 py-14 sm:py-section ${tone === 'surface' ? 'border-y border-line bg-surface' : 'bg-paper'}`}
+      className={`scroll-mt-20 py-10 sm:py-14 ${tone === 'surface' ? 'bg-surface' : 'bg-paper'}`}
     >
       <div className="mx-auto max-w-7xl px-gutter-md sm:px-page-margin">
         <div className="mb-gutter-xl flex flex-col justify-between gap-gutter-md md:flex-row md:items-end">
