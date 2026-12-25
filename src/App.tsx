@@ -11,6 +11,7 @@ import { IssuesPage } from './pages/IssuesPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { ReportPage } from './pages/ReportPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
 
@@ -23,9 +24,9 @@ export default function App() {
             <Route index element={<HomePage />} />
             <Route path="issues" element={<IssuesPage />} />
             <Route path="issues/:issueId" element={<IssueDetailPage />} />
+            <Route path="report" element={<ReportPage />} />
             {/* Pages still to be built; each is replaced as it is added. */}
             <Route path="map" element={<ComingSoonPage />} />
-            <Route path="report" element={<ComingSoonPage />} />
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
             <Route path="reset-password" element={<ResetPasswordPage />} />
             <Route path="login" element={<LoginPage />} />

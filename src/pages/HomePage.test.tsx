@@ -137,7 +137,7 @@ describe('HomePage', () => {
     await user.selectOptions(wardList, await screen.findByRole('option', { name: 'Ward 2' }))
     await user.click(within(finder).getByRole('button', { name: 'Continue' }))
 
-    expect(await screen.findByText('Report page ?ward=401')).toBeInTheDocument()
+    expect(await screen.findByText('Report page ?district=4&municipality=40&ward=401')).toBeInTheDocument()
   })
 
   it('points to the first missing place when continuing too early', async () => {

@@ -41,8 +41,11 @@ function IssuePhoto({ issue }: { issue: PublicIssue }) {
 }
 
 
-/** Summary card for an issue, linking to its details page. */
-export function IssueCard({ issue }: { issue: PublicIssue }) {
+/**
+ * Summary card for an issue, linking to its details page. With `newTab` the
+ * page opens in a new tab, for example so a half-filled form is not lost.
+ */
+export function IssueCard({ issue, newTab = false }: { issue: PublicIssue; newTab?: boolean }) {
   const { t } = useTranslation()
   const { language, calendar } = usePreferences()
   const ward = issue.ward_details
@@ -53,6 +56,7 @@ export function IssueCard({ issue }: { issue: PublicIssue }) {
   return (
     <Link
       to={`/issues/${issue.id}`}
+      {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-150 hover:border-line-strong"
     >
       <div className="relative">
@@ -69,6 +73,7 @@ export function IssueCard({ issue }: { issue: PublicIssue }) {
           </span>
         </div>
         <h3 className="text-title-lg text-ink decoration-teal-soft decoration-2 underline-offset-4 group-hover:underline">{issue.title}</h3>
+        {newTab && <span className="sr-only">{t('report.duplicates.opensInNewTab')}</span>}
         <dl className="mt-auto flex flex-col gap-0.5 pt-gutter-sm">
           <dt className="sr-only">{t('issue.location')}</dt>
           <dd className="text-label-sm text-ink">
