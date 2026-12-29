@@ -22,7 +22,7 @@ import type { SubmittedState } from './ReportPage'
 
 const never = () => new Promise<never>(() => {})
 
-const pageClass = 'mx-auto flex max-w-7xl flex-col gap-gutter-xl px-gutter-md py-14 sm:px-page-margin sm:py-section'
+const pageClass = 'mx-(--page-mx) flex max-w-7xl flex-col gap-gutter-xl px-gutter-md py-(--page-pad-y) sm:px-page-margin'
 
 function BackLink() {
   const { t } = useTranslation()

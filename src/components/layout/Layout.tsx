@@ -1,18 +1,27 @@
-import { Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Outlet, useLocation } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
+
+import { useSession } from '../../lib/session'
+import { isStaff } from '../../lib/staff'
 
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
+// Only staff need the workspace frame, so only they download it.
+const StaffFrame = lazy(() => import('../staff/StaffFrame').then((module) => ({ default: module.StaffFrame })))
+
 /**
  * Page frame shared by every route: skip link, header, page content and footer.
+ * Staff see the same pages inside their workspace frame instead, so the site
+ * looks the same wherever they go; their home page is the workspace.
  * Scrolls to the linked section for URLs with a hash (such as /#how-it-works)
  * and to the top for other page changes.
  */
 export function Layout() {
   const { t } = useTranslation()
   const { pathname, hash } = useLocation()
+  const { user, ready } = useSession()
 
   useEffect(() => {
     if (hash) {
@@ -21,6 +30,20 @@ export function Layout() {
       window.scrollTo(0, 0)
     }
   }, [pathname, hash])
+
+  // Workspace pages wait for the session, so staff do not see the public frame flash first.
+  if (!ready && pathname.startsWith('/staff')) return null
+
+  if (isStaff(user)) {
+    if (pathname === '/') return <Navigate to="/staff" replace />
+    return (
+      <Suspense fallback={null}>
+        <StaffFrame>
+          <Outlet />
+        </StaffFrame>
+      </Suspense>
+    )
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink antialiased">

@@ -92,6 +92,30 @@
   --text-label-sm--font-weight: 500;
 }
 
+/*
+ * Page spacing. Public pages breathe; inside the staff workspace frame the
+ * same pages sit closer to the top and line up with the sidebar, the same on
+ * every page.
+ */
+:root {
+  --page-pad-y: 56px;
+  --page-mx: auto;
+}
+@media (width >= 40rem) {
+  :root {
+    --page-pad-y: 80px;
+  }
+}
+[data-frame='staff'] {
+  --page-pad-y: 32px;
+  --page-mx: 0px;
+}
+@media (width >= 40rem) {
+  [data-frame='staff'] {
+    --page-pad-y: 40px;
+  }
+}
+
 @layer base {
   h1,
   h2 {

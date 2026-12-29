@@ -70,7 +70,7 @@ function calls(fetchMock: ReturnType<typeof mockApi>, method: string, path: stri
 describe('Staff workspace list', () => {
   it('shows a staff member the reports assigned to them', async () => {
     const fetchMock = mockBackend()
-    renderApp('/staff')
+    renderApp('/staff/reports')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Assigned to you' })).toBeInTheDocument()
     const row = await screen.findByRole('link', { name: /Blocked drain/ })
@@ -84,7 +84,7 @@ describe('Staff workspace list', () => {
   it('shows a district admin their district with the assignee and extra filters', async () => {
     const user = userEvent.setup()
     const fetchMock = mockBackend({ user: ADMIN })
-    renderApp('/staff')
+    renderApp('/staff/reports')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Reports in your district' })).toBeInTheDocument()
     expect(await screen.findByText('Assigned to Hari Staff')).toBeInTheDocument()
@@ -103,7 +103,7 @@ describe('Staff workspace list', () => {
 
   it('says when nothing is assigned', async () => {
     mockBackend({ list: [] })
-    renderApp('/staff')
+    renderApp('/staff/reports')
 
     expect(await screen.findByText('Nothing is assigned to you right now.')).toBeInTheDocument()
   })
@@ -119,14 +119,6 @@ describe('Staff workspace list', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'This page is for staff' })).toBeInTheDocument()
   })
 
-  it('replaces the report button with the workspace for staff', async () => {
-    mockBackend()
-    renderApp('/')
-
-    const header = screen.getByRole('banner')
-    expect(await within(header).findByRole('link', { name: 'Staff workspace' })).toHaveAttribute('href', '/staff')
-    expect(within(header).queryByRole('link', { name: 'Report an issue' })).not.toBeInTheDocument()
-  })
 })
 
 describe('Staff report page', () => {

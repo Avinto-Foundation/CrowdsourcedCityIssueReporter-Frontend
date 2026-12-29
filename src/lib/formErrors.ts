@@ -14,6 +14,8 @@ const KNOWN_MESSAGES: [RegExp, string][] = [
   [/^Invalid login credentials/, 'auth.errors.invalidCredentials'],
   [/^A user with that username already exists/, 'auth.errors.usernameTaken'],
   [/^An account with this email already exists/, 'auth.errors.emailTaken'],
+  // Django's own wording, which staff account creation gives.
+  [/^user with this email already exists/i, 'auth.errors.emailTaken'],
   [/^Enter a valid username/, 'auth.errors.usernameInvalid'],
   [/^Enter a valid email address/, 'auth.errors.emailInvalid'],
   [/^This password is too short/, 'auth.errors.passwordTooShort'],

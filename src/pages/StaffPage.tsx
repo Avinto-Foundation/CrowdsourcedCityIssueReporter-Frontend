@@ -5,7 +5,6 @@ import { ErrorMessage } from '../components/forms/ErrorMessage'
 import { SelectField } from '../components/forms/SelectField'
 import { StatusBadge } from '../components/issues/StatusBadge'
 import { PriorityBadge } from '../components/staff/PriorityBadge'
-import { StaffOnly } from '../components/staff/StaffOnly'
 import { buttonClass, textLinkClass } from '../components/ui/buttonStyles'
 import { formatDate, formatNumber } from '../lib/dates'
 import { ISSUES_PAGE_SIZE, REGISTER_DIGITS } from '../lib/issues'
@@ -33,14 +32,6 @@ function readFilters(params: URLSearchParams, admin: boolean): StaffIssueFilters
 
 /** Staff and admins' list of the reports they look after. */
 export function StaffPage() {
-  return (
-    <StaffOnly>
-      <StaffList />
-    </StaffOnly>
-  )
-}
-
-function StaffList() {
   const { t } = useTranslation()
   const { language } = usePreferences()
   const { user } = useSession()
@@ -68,7 +59,7 @@ function StaffList() {
     if (number > 1) next.set('page', String(number))
     else next.delete('page')
     const search = next.toString()
-    return search ? `/staff?${search}` : '/staff'
+    return search ? `/staff/reports?${search}` : '/staff/reports'
   }
 
   let heading = t('staff.assignedTitle')
@@ -82,9 +73,8 @@ function StaffList() {
   }
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-gutter-lg px-gutter-md py-10 sm:px-page-margin sm:py-14">
+    <div className="mx-(--page-mx) flex max-w-7xl flex-col gap-gutter-lg px-gutter-md py-(--page-pad-y) sm:px-page-margin">
       <div className="flex max-w-2xl flex-col gap-gutter-sm">
-        <p className="text-label-lg text-muted">{t('staff.workspace')}</p>
         <h1 className="text-headline-lg text-balance text-teal">{heading}</h1>
         <p className="text-body-md text-pretty text-muted">{description}</p>
       </div>
@@ -123,7 +113,7 @@ function StaffList() {
               ? t('issues.count', { count: issues.data.count, number: formatNumber(issues.data.count, language) })
               : <span className="text-muted">{t('home.finder.loading')}</span>}
           </h2>
-          {filtered && <Link to="/staff" className={textLinkClass}>{t('issues.clear')}</Link>}
+          {filtered && <Link to="/staff/reports" className={textLinkClass}>{t('issues.clear')}</Link>}
         </div>
 
         {issues.status === 'error' && <ErrorMessage size="md">{t('issues.error')}</ErrorMessage>}

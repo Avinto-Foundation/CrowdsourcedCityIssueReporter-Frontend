@@ -87,7 +87,7 @@ export function MapPage() {
     `min-h-10 px-4 text-label-lg font-semibold transition-colors duration-150 ${active ? 'bg-teal text-white' : 'bg-surface text-teal hover:bg-teal-tint'}`
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-gutter-lg px-gutter-md py-10 sm:px-page-margin sm:py-14">
+    <div className="mx-(--page-mx) flex max-w-7xl flex-col gap-gutter-lg px-gutter-md py-(--page-pad-y) sm:px-page-margin">
       <div className="flex max-w-2xl flex-col gap-gutter-sm">
         <h1 className="text-headline-lg text-balance text-teal">{t('map.title')}</h1>
         <p className="text-body-md text-pretty text-muted">{t('map.description')}</p>
