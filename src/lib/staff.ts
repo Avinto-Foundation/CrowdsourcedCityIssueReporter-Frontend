@@ -3,6 +3,7 @@
  * after reports: their lists, full report details and every recorded change.
  */
 import { apiFetch } from './api'
+import { announceModerationChange } from './moderation'
 import type { AuthUser, UserRole } from './auth'
 import type { IssueImage, IssuePriority, IssueStatus, Paginated, PublicIssue } from './types'
 
@@ -174,4 +175,5 @@ export async function updatePriority(issueId: number, priority: IssuePriority, r
 /** Approving moves the report back to Under Review; rejecting keeps it resolved. */
 export async function reviewReopenRequest(requestId: number, status: 'Approved' | 'Rejected', remarks: string): Promise<void> {
   await apiFetch(`/issues/reopen-requests/${requestId}/review/`, { method: 'PATCH', body: { status, review_remarks: remarks } })
+  announceModerationChange()
 }

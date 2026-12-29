@@ -402,3 +402,45 @@ describe('Admin steps', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Blocked drain' })).toBeInTheDocument()
   })
 })
+
+describe('Comments on the staff report page', () => {
+  const COMMENTS = [
+    { id: 70, issue: 5, user: 7, content: 'Still blocked this morning.', created_at: '2026-12-20T06:00:00Z', updated_at: '2026-12-20T06:00:00Z' },
+    { id: 71, issue: 5, user: 8, content: 'Rude words here.', created_at: '2026-12-21T06:00:00Z', updated_at: '2026-12-21T06:00:00Z' },
+  ]
+
+  it('lets an admin remove a comment with a reason', async () => {
+    let removed = false
+    const fetchMock = mockBackend({
+      user: ADMIN,
+      answer: (path, request) => {
+        if (path === '/api/issues/comments/71/remove/' && request.method === 'POST') {
+          removed = true
+          return { detail: 'Comment removed.' }
+        }
+        if (path === '/api/issues/5/comments/') return page(removed ? COMMENTS.slice(0, 1) : COMMENTS)
+        return undefined
+      },
+    })
+    const user = userEvent.setup()
+    renderApp('/staff/issues/5')
+
+    const section = (await screen.findByRole('heading', { name: /^Comments/ })).closest('section') as HTMLElement
+    const row = (await within(section).findByText('Rude words here.')).closest('li') as HTMLElement
+    await user.click(within(row).getByRole('button', { name: 'Remove' }))
+    await user.type(within(row).getByLabelText(/Reason/), 'Offensive language')
+    await user.click(within(row).getByRole('button', { name: 'Yes, remove' }))
+
+    expect(await within(section).findByText('The comment was removed.')).toBeInTheDocument()
+    expect(within(section).queryByText('Rude words here.')).not.toBeInTheDocument()
+    expect(calls(fetchMock, 'POST', '/api/issues/comments/71/remove/')[0][1]?.body).toBe(JSON.stringify({ reason: 'Offensive language' }))
+  })
+
+  it('shows municipality staff the comments without a remove button', async () => {
+    mockBackend({ answer: (path) => (path === '/api/issues/5/comments/' ? page(COMMENTS) : undefined) })
+    renderApp('/staff/issues/5')
+
+    expect(await screen.findByText('Still blocked this morning.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument()
+  })
+})

@@ -8,6 +8,7 @@ import { IssuePhotos } from '../components/issues/IssuePhotos'
 import { StatusBadge } from '../components/issues/StatusBadge'
 import { AdminActions } from '../components/staff/AdminActions'
 import { PriorityBadge } from '../components/staff/PriorityBadge'
+import { StaffComments } from '../components/staff/StaffComments'
 import { StaffHistory } from '../components/staff/StaffHistory'
 import { WorkActions } from '../components/staff/WorkActions'
 import { textLinkClass } from '../components/ui/buttonStyles'
@@ -176,6 +177,7 @@ function StaffIssueDetails({ issue, history, historyFailed, onChanged, version }
             </p>
           </section>
           <IssuePhotos issueId={issue.id} title={issue.title} reloadKey={version} />
+          <StaffComments issueId={issue.id} />
         </div>
 
         <aside aria-labelledby="staff-history" className="flex flex-col gap-gutter-md self-start rounded-lg border border-line bg-surface p-gutter-md sm:p-gutter-lg">

@@ -36,3 +36,14 @@ export function useAsync<T>(load: (signal: AbortSignal) => Promise<T>, deps: unk
   // Results for older dependencies count as still loading.
   return result?.key === key ? result.state : LOADING
 }
+
+/**
+ * Keep showing the last result while a reload is under way, so a list does
+ * not blank out and lose the reader's place after each change.
+ */
+export function useKeptWhileLoading<T>(state: AsyncState<T>): AsyncState<T> {
+  const [last, setLast] = useState<T | null>(null)
+  if (state.status === 'success' && state.data !== last) setLast(state.data)
+  if (state.status === 'loading' && last !== null) return { status: 'success', data: last }
+  return state
+}
