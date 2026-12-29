@@ -1,3 +1,4 @@
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 
@@ -7,14 +8,18 @@ import { IssueMap, type MapView } from '../components/map/IssueMap'
 import { textLinkClass } from '../components/ui/buttonStyles'
 import { formatNumber } from '../lib/dates'
 import { listCategories, listDistricts } from '../lib/issues'
-import { getHeatmap, groupByPlace, listMapIssues, type MapFilters } from '../lib/map'
+import { busiestAreas, DEFAULT_SPREAD, getHeatmap, groupByPlace, HEAT_GRADIENT, HEAT_SPREADS, listMapIssues, type MapFilters } from '../lib/map'
 import { usePreferences } from '../lib/preferences'
 import { ISSUE_STATUSES, type IssueStatus } from '../lib/types'
 import { useAsync } from '../lib/useAsync'
 
 const FILTER_KEYS = ['district', 'category', 'status'] as const
-// The same range of shading as the cells on the map.
-const HEAT_STEPS = [0.35, 0.5, 0.7, 0.85]
+// The legend's colour bar uses the heatmap's own colours. Object keys like "1"
+// come first in JavaScript, so the stops are put back in order.
+const HEAT_BAR = `linear-gradient(to right, ${Object.entries(HEAT_GRADIENT)
+  .sort(([a], [b]) => Number(a) - Number(b))
+  .map(([stop, colour]) => `${colour} ${Number(stop) * 100}%`)
+  .join(', ')})`
 
 function idParam(value: string | null): number | undefined {
   return value && /^[1-9]\d*$/.test(value) ? Number(value) : undefined
@@ -40,10 +45,18 @@ export function MapPage() {
 
   const categories = useAsync((signal) => listCategories(signal))
   const districts = useAsync((signal) => listDistricts(signal))
+  const [spread, setSpread] = useState(DEFAULT_SPREAD)
+  const spreadId = useId()
+  // The heatmap also loads the reports, to name the busiest areas.
   const data = useAsync(
-    async (signal) => (view === 'markers' ? { places: groupByPlace(await listMapIssues(filters, signal)), heatmap: null } : { places: [], heatmap: await getHeatmap(filters, signal) }),
+    async (signal) => {
+      if (view === 'markers') return { places: groupByPlace(await listMapIssues(filters, signal)), heatmap: null, issues: [] }
+      const [heatmap, issues] = await Promise.all([getHeatmap(filters, signal), listMapIssues(filters, signal)])
+      return { places: [], heatmap, issues }
+    },
     [view, filters],
   )
+  const busiest = data.status === 'success' && data.data.heatmap ? busiestAreas(data.data.heatmap, data.data.issues) : []
 
   function update(changes: Record<string, string>) {
     const next = new URLSearchParams(params)
@@ -77,13 +90,8 @@ export function MapPage() {
         })
       }
     } else if (data.data.heatmap) {
-      const { total_issues: reports, points } = data.data.heatmap
-      summary = reports === 0
-        ? t('map.none')
-        : t('map.summaryHeatmap', {
-            reports: t('map.reports', { count: reports, number: number(reports) }),
-            areas: t('map.areas', { count: points.length, number: number(points.length) }),
-          })
+      const reports = data.data.heatmap.total_issues
+      summary = reports === 0 ? t('map.none') : t('map.summaryOnMap', { reports: t('map.reports', { count: reports, number: number(reports) }) })
     }
   }
 
@@ -141,7 +149,7 @@ export function MapPage() {
       </div>
       {data.status === 'error' && <ErrorMessage size="md">{t('map.error')}</ErrorMessage>}
 
-      <IssueMap view={view} places={data.status === 'success' ? data.data.places : []} heatmap={data.status === 'success' ? data.data.heatmap : null} />
+      <IssueMap view={view} places={data.status === 'success' ? data.data.places : []} heatmap={data.status === 'success' ? data.data.heatmap : null} spread={spread} />
 
       <div className="flex flex-col gap-gutter-sm text-label-sm text-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         {view === 'markers' ? (
@@ -151,18 +159,64 @@ export function MapPage() {
             <li>{t('map.legendNumber')}</li>
           </ul>
         ) : (
-          <div className="flex items-center gap-gutter-sm">
-            <span>{t('map.legendFewer')}</span>
-            <span aria-hidden="true" className="flex">
-              {HEAT_STEPS.map((opacity) => (
-                <span key={opacity} className="h-4 w-8 border border-brick/35" style={{ backgroundColor: `rgb(180 71 44 / ${opacity})` }} />
-              ))}
-            </span>
-            <span>{t('map.legendMore')}</span>
+          <div className="flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-sm">
+            <div className="flex items-center gap-gutter-sm">
+              <span>{t('map.legendFewer')}</span>
+              <span aria-hidden="true" className="h-3 w-32 rounded-full" style={{ backgroundImage: HEAT_BAR }} />
+              <span>{t('map.legendMore')}</span>
+            </div>
+            <div className="flex items-center gap-gutter-sm">
+              <label htmlFor={spreadId} className="font-semibold text-ink">{t('map.spread')}</label>
+              <span aria-hidden="true">{t('map.spreadNarrow')}</span>
+              <input
+                id={spreadId}
+                type="range"
+                min={0}
+                max={HEAT_SPREADS.length - 1}
+                step={1}
+                value={spread}
+                aria-valuetext={t(`map.spreadSteps.${spread}`)}
+                onChange={(event) => setSpread(Number(event.target.value))}
+                className="w-28 accent-teal"
+              />
+              <span aria-hidden="true">{t('map.spreadWide')}</span>
+            </div>
           </div>
         )}
         <p>{t('map.approximate')}</p>
       </div>
+
+      {view === 'heatmap' && busiest.length > 0 && (
+        <section aria-labelledby="busiest-areas" className="flex flex-col gap-gutter-sm">
+          <div className="flex flex-col gap-1">
+            <h2 id="busiest-areas" className="text-title-lg text-ink">{t('map.busiest.title')}</h2>
+            <p className="text-body-md text-muted">{t('map.busiest.description')}</p>
+          </div>
+          <ol className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
+            {busiest.map((area, index) => {
+              const shown = area.issues.slice(0, 2)
+              const more = area.count - shown.length
+              return (
+                <li key={`${area.latitude},${area.longitude}`} className="flex gap-gutter-md border-b border-line px-gutter-md py-gutter-sm last:border-b-0 sm:px-gutter-lg">
+                  <span aria-hidden="true" className="w-6 shrink-0 text-title-md text-muted tabular-nums">{number(index + 1)}</span>
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <p className="text-label-lg text-ink">{t('map.reports', { count: area.count, number: number(area.count) })}</p>
+                    <p className="text-body-md text-body">
+                      {shown.map((issue, position) => (
+                        <span key={issue.id}>
+                          {position > 0 && ', '}
+                          <Link to={`/issues/${issue.id}`} className={textLinkClass}>{issue.title}</Link>
+                        </span>
+                      ))}
+                      {more > 0 && <span className="text-muted">{shown.length > 0 ? ' ' : ''}{t('map.busiest.more', { count: more, number: number(more) })}</span>}
+                    </p>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+      )}
     </div>
   )
 }

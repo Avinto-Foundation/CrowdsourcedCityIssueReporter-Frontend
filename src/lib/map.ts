@@ -1,6 +1,6 @@
 /**
  * Data for the public map: reports at their approximate (about 1 km)
- * locations, and report counts per grid cell for the heatmap.
+ * locations, and report counts per area of about 1 km for the heatmap.
  */
 import { apiFetch } from './api'
 import type { CategoryDetails, IssuePriority, IssueStatus, Paginated } from './types'
@@ -80,19 +80,60 @@ export function groupByPlace(issues: MapIssue[]): MapPlace[] {
   return [...places.values()].sort((a, b) => b.issues.length - a.issues.length)
 }
 
-/** The south-west and north-east corners of a heatmap cell, as [lat, lng] pairs. */
-export function cellBounds(cell: HeatmapCell, precision: number): [[number, number], [number, number]] {
-  const half = 0.5 / 10 ** precision
-  return [
-    [cell.latitude - half, cell.longitude - half],
-    [cell.latitude + half, cell.longitude + half],
-  ]
+/**
+ * The heatmap's colours, from a few reports to the most: pale yellow through
+ * amber and orange to the site's brick red. The legend uses the same stops.
+ */
+export const HEAT_GRADIENT: Record<number, string> = {
+  0.1: '#f3e3a0',
+  0.4: '#efb24f',
+  0.7: '#e0793a',
+  1: '#b4472c',
 }
 
-/** How strongly to shade a cell: 0.35 for the fewest reports up to 0.85 for the most. */
-export function cellOpacity(count: number, maxCount: number): number {
-  if (maxCount <= 1) return 0.6
-  return 0.35 + (0.5 * (count - 1)) / (maxCount - 1)
+/** How far each area's glow reaches, in screen pixels, from narrow to wide. The middle is about 1 km at the starting zoom. */
+export const HEAT_SPREADS = [14, 20, 28, 38, 50]
+export const DEFAULT_SPREAD = 2
+
+/**
+ * How many reports in one area it takes to reach the hottest colour. A fixed
+ * floor keeps a lone report from looking like a hotspot when every area has
+ * only one or two; busier maps scale to their busiest area.
+ */
+export const HEAT_FULL_AT = 5
+
+export function heatMax(heatmap: Heatmap): number {
+  return Math.max(HEAT_FULL_AT, heatmap.max_count)
+}
+
+/** The heatmap's areas as [lat, lng, reports] points for the glow. */
+export function heatPoints(heatmap: Heatmap): [number, number, number][] {
+  return heatmap.points.map((cell) => [cell.latitude, cell.longitude, cell.count])
+}
+
+/** An area of the heatmap with the reports in it. */
+export interface BusyArea {
+  latitude: number
+  longitude: number
+  count: number
+  issues: MapIssue[]
+}
+
+/**
+ * The areas with the most reports, busiest first, each with the reports that
+ * round to it, so the list can name them. Ties keep the backend's order.
+ */
+export function busiestAreas(heatmap: Heatmap, issues: MapIssue[], limit = 5): BusyArea[] {
+  const key = (latitude: number, longitude: number) => `${latitude.toFixed(heatmap.precision)},${longitude.toFixed(heatmap.precision)}`
+  const byArea = new Map<string, MapIssue[]>()
+  for (const issue of issues) {
+    const area = key(Number(issue.latitude), Number(issue.longitude))
+    byArea.set(area, [...(byArea.get(area) ?? []), issue])
+  }
+  return [...heatmap.points]
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit)
+    .map((cell) => ({ ...cell, issues: byArea.get(key(cell.latitude, cell.longitude)) ?? [] }))
 }
 
 /** Make text safe to put inside HTML that Leaflet renders. */

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -10,8 +10,8 @@ import { renderApp } from '../test/renderApp'
 
 // Leaflet needs a real browser, so the map shows what it was given instead.
 vi.mock('../components/map/IssueMap', () => ({
-  IssueMap: ({ view, places, heatmap }: IssueMapProps) => (
-    <ul aria-label="Map stand-in" data-view={view}>
+  IssueMap: ({ view, places, heatmap, spread }: IssueMapProps) => (
+    <ul aria-label="Map stand-in" data-view={view} data-spread={spread}>
       {places.map((place) => (
         <li key={`${place.latitude},${place.longitude}`}>{`place ${place.latitude},${place.longitude}: ${place.issues.length} ${place.open ? 'open' : 'done'}`}</li>
       ))}
@@ -89,7 +89,7 @@ describe('Map page', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Heatmap' }))
 
-    expect(await screen.findByText('3 reports in 2 areas of about 1 km')).toBeInTheDocument()
+    expect(await screen.findByText('3 reports on the map')).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Map stand-in' })).toHaveAttribute('data-view', 'heatmap')
     expect(screen.getByText('cell 27.71,85.32: 2')).toBeInTheDocument()
     expect(screen.getByText('Fewer reports')).toBeInTheDocument()
@@ -101,7 +101,41 @@ describe('Map page', () => {
     mockBackend()
     renderApp('/map?view=heatmap')
 
-    expect(await screen.findByText('3 reports in 2 areas of about 1 km')).toBeInTheDocument()
+    expect(await screen.findByText('3 reports on the map')).toBeInTheDocument()
+  })
+
+  it('names the busiest areas with their reports', async () => {
+    mockBackend()
+    renderApp('/map?view=heatmap')
+
+    const section = (await screen.findByRole('heading', { name: 'Busiest areas' })).closest('section') as HTMLElement
+    const [first, second] = within(section).getAllByRole('listitem')
+    expect(within(first).getByText('2 reports')).toBeInTheDocument()
+    expect(within(first).getByRole('link', { name: 'Report 1' })).toHaveAttribute('href', '/issues/1')
+    expect(within(first).getByRole('link', { name: 'Report 2' })).toBeInTheDocument()
+    expect(within(second).getByText('1 report')).toBeInTheDocument()
+    expect(within(second).getByRole('link', { name: 'Report 3' })).toBeInTheDocument()
+  })
+
+  it('widens or narrows the glow with the spread control', async () => {
+    mockBackend()
+    renderApp('/map?view=heatmap')
+
+    const slider = await screen.findByRole('slider', { name: 'Spread' })
+    expect(slider).toHaveAttribute('aria-valuetext', 'Medium')
+    expect(screen.getByRole('list', { name: 'Map stand-in' })).toHaveAttribute('data-spread', '2')
+    fireEvent.change(slider, { target: { value: '4' } })
+    expect(slider).toHaveAttribute('aria-valuetext', 'Widest')
+    expect(screen.getByRole('list', { name: 'Map stand-in' })).toHaveAttribute('data-spread', '4')
+  })
+
+  it('shows no spread control or busiest areas with markers', async () => {
+    mockBackend()
+    renderApp('/map')
+
+    await screen.findByText('3 reports on the map, at 2 places')
+    expect(screen.queryByRole('slider', { name: 'Spread' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Busiest areas' })).not.toBeInTheDocument()
   })
 
   it('filters the map and offers the same reports as a list', async () => {
