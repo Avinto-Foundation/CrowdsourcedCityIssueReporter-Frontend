@@ -121,7 +121,7 @@ export function IssuesPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-gutter-xl px-gutter-md py-14 sm:px-page-margin sm:py-section">
+    <div className="mx-(--page-mx) flex max-w-7xl flex-col gap-gutter-xl px-gutter-md py-(--page-pad-y) sm:px-page-margin">
       <div className="flex max-w-2xl flex-col gap-gutter-sm">
         <h1 className="text-headline-lg text-balance text-teal">{t('issues.title')}</h1>
         <p className="text-body-md text-pretty text-muted">{t('issues.description')}</p>

@@ -13,7 +13,7 @@ import { useSession } from '../lib/session'
 import type { IssueNotification, Paginated } from '../lib/types'
 import { useAsync } from '../lib/useAsync'
 
-const pageClass = 'mx-auto flex max-w-3xl flex-col gap-gutter-lg px-gutter-md py-14 sm:px-page-margin sm:py-section'
+const pageClass = 'mx-(--page-mx) flex max-w-3xl flex-col gap-gutter-lg px-gutter-md py-(--page-pad-y) sm:px-page-margin'
 
 /** The signed-in user's notifications. Guests are sent to log in and brought back. */
 export function NotificationsPage() {

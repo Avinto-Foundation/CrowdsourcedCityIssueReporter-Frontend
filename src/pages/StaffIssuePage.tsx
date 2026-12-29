@@ -9,7 +9,6 @@ import { StatusBadge } from '../components/issues/StatusBadge'
 import { AdminActions } from '../components/staff/AdminActions'
 import { PriorityBadge } from '../components/staff/PriorityBadge'
 import { StaffHistory } from '../components/staff/StaffHistory'
-import { StaffOnly } from '../components/staff/StaffOnly'
 import { WorkActions } from '../components/staff/WorkActions'
 import { textLinkClass } from '../components/ui/buttonStyles'
 import { ApiError } from '../lib/api'
@@ -21,23 +20,19 @@ import { useAsync } from '../lib/useAsync'
 
 const LocationView = lazy(() => import('../components/staff/LocationView').then((module) => ({ default: module.LocationView })))
 
-const pageClass = 'mx-auto flex max-w-7xl flex-col gap-gutter-xl px-gutter-md py-10 sm:px-page-margin sm:py-14'
+const pageClass = 'mx-(--page-mx) flex max-w-7xl flex-col gap-gutter-xl px-gutter-md py-(--page-pad-y) sm:px-page-margin'
 
 /** A report as the staff and admins responsible for it see it, with their next steps. */
 export function StaffIssuePage() {
-  return (
-    <StaffOnly>
-      <StaffIssue />
-    </StaffOnly>
-  )
+  return <StaffIssue />
 }
 
 function BackLink() {
   const { t } = useTranslation()
   return (
-    <Link to="/staff" className={`inline-flex items-center gap-1.5 self-start text-label-lg ${textLinkClass}`}>
+    <Link to="/staff/reports" className={`inline-flex items-center gap-1.5 self-start text-label-lg ${textLinkClass}`}>
       <ArrowLeft size={18} aria-hidden="true" />
-      {t('staff.back')}
+      {t('staff.backToReports')}
     </Link>
   )
 }

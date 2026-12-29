@@ -13,6 +13,7 @@ import { login } from '../lib/auth'
 import { errorsFromRequest, FORM_ERROR_KEY, type FieldErrors } from '../lib/formErrors'
 import { focusFirstError } from '../lib/focusFirstError'
 import { useSession } from '../lib/session'
+import { isStaff } from '../lib/staff'
 import { EMAIL_PATTERN } from '../lib/validation'
 import { textLinkClass } from '../components/ui/buttonStyles'
 
@@ -24,13 +25,13 @@ function isUnverifiedError(error: unknown): boolean {
     && Boolean((error.data as { email_verification_required?: boolean } | undefined)?.email_verification_required)
 }
 
-/** Where to go after logging in: the page that sent the user here, or home. */
-function useReturnPath(): string {
+/** Where to go after logging in: the page that sent the user here, or null for the default. */
+function useReturnPath(): string | null {
   const state = useLocation().state as { from?: unknown } | null
   const from = state?.from
 
   // Only follow paths within this site.
-  return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/'
+  return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : null
 }
 
 /** Log in with an email address or username and password. */
@@ -46,7 +47,8 @@ export function LoginPage() {
   const [unverified, setUnverified] = useState(false)
 
   if (user) {
-    return <Navigate to={returnPath} replace />
+    // Staff start in their workspace; residents on the home page.
+    return <Navigate to={returnPath ?? (isStaff(user) ? '/staff' : '/')} replace />
   }
 
   function update(field: keyof typeof values, value: string) {
