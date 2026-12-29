@@ -7,6 +7,7 @@ import { LANGUAGE_STORAGE_KEY } from '../../i18n'
 import { CALENDAR_STORAGE_KEY, PreferencesProvider } from '../../lib/preferences'
 import { SessionProvider } from '../../lib/session'
 import { guestAuth, makeUser, mockApi, mockEmptyApi, page, type MockRequest } from '../../test/mockApi'
+import { choosePreference } from '../../test/preferences'
 import { Layout } from './Layout'
 
 function renderLayout(path = '/') {
@@ -56,19 +57,19 @@ describe('Layout', () => {
     expect(home).toHaveTextContent('Civic Valley')
     expect(within(home).getByText('सिभिक भ्याली')).toHaveAttribute('lang', 'ne')
 
-    const [group] = screen.getAllByRole('group', { name: 'Language' })
-    await userEvent.click(within(group).getByRole('button', { name: 'नेपाली' }))
+    await choosePreference('नेपाली')
     expect(within(home).getByText('Civic Valley')).toHaveAttribute('lang', 'en')
   })
 
   it('switches language from the header and remembers it', async () => {
     renderLayout()
 
-    const [group] = screen.getAllByRole('group', { name: 'Language' })
-    await userEvent.click(within(group).getByRole('button', { name: 'नेपाली' }))
+    await choosePreference('नेपाली')
 
     expect(screen.getByRole('navigation', { name: 'मुख्य मेनु' })).toBeInTheDocument()
-    expect(within(screen.getAllByRole('group', { name: 'भाषा' })[0]).getByRole('button', { name: 'नेपाली' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('radio', { name: 'नेपाली' })).toBeChecked()
+    // The button now shows the choice, in Nepali.
+    expect(screen.getByRole('button', { name: /भाषा र मिति/ })).toHaveTextContent('नेपाली · वि.सं.')
     expect(document.documentElement.lang).toBe('ne')
     expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('ne')
   })
@@ -76,12 +77,14 @@ describe('Layout', () => {
   it('switches calendar from the header and remembers it', async () => {
     renderLayout()
 
-    const [group] = screen.getAllByRole('group', { name: 'Calendar' })
-    expect(within(group).getByRole('button', { name: 'BS' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /Language and dates/ })).toHaveTextContent('English · BS')
+    await userEvent.click(screen.getByRole('button', { name: /Language and dates/ }))
+    expect(screen.getByRole('radio', { name: 'Bikram Sambat (BS)' })).toBeChecked()
 
-    await userEvent.click(within(group).getByRole('button', { name: 'AD' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Gregorian (AD)' }))
 
-    expect(within(group).getByRole('button', { name: 'AD' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('radio', { name: 'Gregorian (AD)' })).toBeChecked()
+    expect(screen.getByRole('button', { name: /Language and dates/ })).toHaveTextContent('English · AD')
     expect(window.localStorage.getItem(CALENDAR_STORAGE_KEY)).toBe('AD')
   })
 
@@ -111,13 +114,32 @@ describe('Layout', () => {
     expect(within(screen.getByRole('contentinfo')).getByText('Dates and times are shown in Nepal Time.')).toBeInTheDocument()
   })
 
-  it('shows the language and calendar switches only once, in the header', () => {
+  it('shows one language and dates control, in the header', () => {
     renderLayout()
 
-    expect(screen.getAllByRole('group', { name: 'Language' })).toHaveLength(1)
-    expect(screen.getAllByRole('group', { name: 'Calendar' })).toHaveLength(1)
-    expect(within(screen.getByRole('banner')).getByRole('group', { name: 'Language' })).toBeInTheDocument()
-    expect(within(screen.getByRole('contentinfo')).queryByRole('group')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Language and dates/ })).toHaveLength(1)
+    expect(within(screen.getByRole('banner')).getByRole('button', { name: /Language and dates/ })).toBeInTheDocument()
+    expect(within(screen.getByRole('contentinfo')).queryByRole('button', { name: /Language and dates/ })).not.toBeInTheDocument()
+  })
+
+  it('opens the language and dates panel, and closes it with Escape or a click outside', async () => {
+    renderLayout()
+    const button = screen.getByRole('button', { name: /Language and dates/ })
+
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('group', { name: 'Language' })).not.toBeInTheDocument()
+    await userEvent.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('group', { name: 'Language' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Dates' })).toBeInTheDocument()
+
+    await userEvent.keyboard('{Escape}')
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(button).toHaveFocus()
+
+    await userEvent.click(button)
+    await userEvent.click(screen.getByRole('contentinfo'))
+    expect(button).toHaveAttribute('aria-expanded', 'false')
   })
 })
 

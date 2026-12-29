@@ -7,7 +7,7 @@ import { AccountLinks } from './AccountLinks'
 import { LogoMark, Wordmark } from './Logo'
 import { NAV_LINKS } from './navLinks'
 import { NotificationBell } from './NotificationBell'
-import { CalendarToggle, LanguageToggle } from './PreferenceToggles'
+import { PreferencesMenu } from './PreferenceToggles'
 import { useUnreadCount } from './useUnreadCount'
 import { buttonClass } from '../ui/buttonStyles'
 import { formatNumber } from '../../lib/dates'
@@ -55,9 +55,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-gutter-sm whitespace-nowrap lg:flex xl:gap-gutter-md">
-          <LanguageToggle />
-          <span aria-hidden="true" className="h-5 w-px bg-line" />
-          <CalendarToggle />
+          <PreferencesMenu />
           <span aria-hidden="true" className="mx-gutter-xs h-6 w-px bg-line-strong" />
           {user && <NotificationBell count={unread} />}
           <AccountLinks compact />
@@ -104,10 +102,7 @@ export function SiteHeader() {
             </NavLink>
           )}
           <div className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-line pt-gutter-sm">
-            <div className="flex flex-wrap items-center gap-gutter-sm">
-              <LanguageToggle />
-              <CalendarToggle />
-            </div>
+            <PreferencesMenu inline />
             <AccountLinks onNavigate={closeMenu} />
           </div>
         </nav>

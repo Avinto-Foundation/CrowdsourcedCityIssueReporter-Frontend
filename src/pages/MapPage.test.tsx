@@ -47,12 +47,19 @@ function requests(fetchMock: ReturnType<typeof mockApi>, path: string) {
 }
 
 describe('Map page', () => {
+  it('leaves out places when every report has its own', async () => {
+    mockBackend({ map: () => page([mapIssue(1, 27.71, 85.32), mapIssue(3, 27.68, 85.31)]) })
+    renderApp('/map')
+
+    expect(await screen.findByText('2 reports on the map')).toBeInTheDocument()
+  })
+
   it('shows reports grouped by place with a summary', async () => {
     const fetchMock = mockBackend()
     renderApp('/map')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Explore the map' })).toBeInTheDocument()
-    expect(await screen.findByText('3 reports at 2 places')).toBeInTheDocument()
+    expect(await screen.findByText('3 reports on the map, at 2 places')).toBeInTheDocument()
     const map = screen.getByRole('list', { name: 'Map stand-in' })
     expect(within(map).getByText('place 27.71,85.32: 2 open')).toBeInTheDocument()
     expect(within(map).getByText('place 27.68,85.31: 1 done')).toBeInTheDocument()
@@ -71,7 +78,7 @@ describe('Map page', () => {
     })
     renderApp('/map')
 
-    expect(await screen.findByText('3 reports at 2 places')).toBeInTheDocument()
+    expect(await screen.findByText('3 reports on the map, at 2 places')).toBeInTheDocument()
     expect(calls).toBe(2)
   })
 
@@ -102,7 +109,7 @@ describe('Map page', () => {
     const fetchMock = mockBackend()
     renderApp('/map')
 
-    await screen.findByText('3 reports at 2 places')
+    await screen.findByText('3 reports on the map, at 2 places')
     await user.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'Resolved')
     await user.selectOptions(await screen.findByRole('combobox', { name: 'Category' }), '8')
 
@@ -134,6 +141,6 @@ describe('Map page', () => {
     renderApp('/map')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'नक्सा हेर्नुहोस्' })).toBeInTheDocument()
-    expect(await screen.findByText('२ स्थानमा ३ रिपोर्ट')).toBeInTheDocument()
+    expect(await screen.findByText('नक्सामा २ स्थानमा ३ रिपोर्ट')).toBeInTheDocument()
   })
 })

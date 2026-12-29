@@ -5,7 +5,7 @@ import { Link, NavLink, useLocation } from 'react-router'
 
 import { LogoMark, Wordmark } from '../layout/Logo'
 import { NotificationBell } from '../layout/NotificationBell'
-import { CalendarToggle, LanguageToggle } from '../layout/PreferenceToggles'
+import { PreferencesMenu } from '../layout/PreferenceToggles'
 import { useUnreadCount } from '../layout/useUnreadCount'
 import { formatNumber } from '../../lib/dates'
 import { countPending, MODERATION_CHANGED } from '../../lib/moderation'
@@ -201,11 +201,7 @@ function Sidebar({ unread, onNavigate }: { unread: number; onNavigate?: () => vo
       </nav>
 
       <div className="mt-auto flex flex-col gap-gutter-md border-t border-line pt-gutter-md">
-        <div className="flex flex-wrap items-center gap-gutter-sm px-3">
-          <LanguageToggle />
-          <span aria-hidden="true" className="h-5 w-px bg-line" />
-          <CalendarToggle />
-        </div>
+        <PreferencesMenu inline />
         <div className="flex items-center gap-gutter-sm rounded-sm bg-paper px-3 py-2.5">
           <UserRound size={20} aria-hidden="true" className="shrink-0 text-muted" />
           <span className="flex min-w-0 flex-1 flex-col">

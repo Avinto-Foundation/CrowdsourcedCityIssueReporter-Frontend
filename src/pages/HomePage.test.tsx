@@ -7,7 +7,8 @@ import { PreferencesProvider } from '../lib/preferences'
 import type { IssueStatus } from '../lib/types'
 import { makeIssue, mockApi, page } from '../test/mockApi'
 import { HomePage } from './HomePage'
-import { CalendarToggle, LanguageToggle } from '../components/layout/PreferenceToggles'
+import { PreferencesMenu } from '../components/layout/PreferenceToggles'
+import { choosePreference } from '../test/preferences'
 
 const STATUS_COUNTS: Partial<Record<IssueStatus, number>> = { Resolved: 2, Closed: 1, Assigned: 1, 'In Progress': 2 }
 
@@ -86,8 +87,7 @@ function renderHome() {
   return render(
     <MemoryRouter>
       <PreferencesProvider>
-        <LanguageToggle />
-        <CalendarToggle />
+        <PreferencesMenu />
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/report" element={<ReportPageStub />} />
@@ -266,7 +266,7 @@ describe('HomePage', () => {
     mockBackend()
     renderHome()
 
-    await userEvent.click(screen.getByRole('button', { name: 'नेपाली' }))
+    await choosePreference('नेपाली')
 
     expect(screen.getByRole('heading', { level: 1, name: 'आफ्नो टोलमा सुधार गर्नुपर्ने कुरा रिपोर्ट गर्नुहोस्।' })).toBeInTheDocument()
     expect(screen.getByRole('form', { name: 'समस्या कहाँ छ?' })).toBeInTheDocument()
@@ -284,7 +284,7 @@ describe('HomePage', () => {
     mockBackend()
     renderHome()
 
-    await userEvent.click(screen.getByRole('button', { name: 'AD' }))
+    await choosePreference('Gregorian (AD)')
 
     expect(within(await registerRow('Damaged road near New Baneshwor')).getByText('12 Dec 2026')).toBeInTheDocument()
   })
