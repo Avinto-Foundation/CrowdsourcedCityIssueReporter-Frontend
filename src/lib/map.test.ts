@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { cellBounds, cellOpacity, escapeHtml, groupByPlace, type MapIssue } from './map'
+import { busiestAreas, escapeHtml, groupByPlace, heatMax, heatPoints, type Heatmap, type MapIssue } from './map'
 
 function issue(id: number, latitude: number, longitude: number, status: MapIssue['status'] = 'Submitted'): MapIssue {
   return {
@@ -28,21 +28,35 @@ describe('groupByPlace', () => {
   })
 })
 
-describe('heatmap cells', () => {
-  it('covers the area that rounds to the cell centre', () => {
-    const [[south, west], [north, east]] = cellBounds({ latitude: 27.72, longitude: 85.32, count: 1 }, 2)
+describe('heatmap areas', () => {
+  const heatmap: Heatmap = {
+    precision: 2,
+    total_issues: 4,
+    max_count: 3,
+    points: [
+      { latitude: 27.68, longitude: 85.31, count: 1 },
+      { latitude: 27.71, longitude: 85.32, count: 3 },
+    ],
+  }
 
-    expect(south).toBeCloseTo(27.715)
-    expect(north).toBeCloseTo(27.725)
-    expect(west).toBeCloseTo(85.315)
-    expect(east).toBeCloseTo(85.325)
+  it('weights each area by its number of reports', () => {
+    expect(heatPoints(heatmap)).toEqual([[27.68, 85.31, 1], [27.71, 85.32, 3]])
   })
 
-  it('shades busier cells more strongly', () => {
-    expect(cellOpacity(1, 5)).toBeCloseTo(0.35)
-    expect(cellOpacity(5, 5)).toBeCloseTo(0.85)
-    expect(cellOpacity(3, 5)).toBeCloseTo(0.6)
-    expect(cellOpacity(1, 1)).toBe(0.6)
+  it('saves the hottest colour for areas with several reports', () => {
+    // One report per area must not look like a hotspot.
+    expect(heatMax({ ...heatmap, max_count: 1 })).toBe(5)
+    expect(heatMax({ ...heatmap, max_count: 12 })).toBe(12)
+  })
+
+  it('lists the busiest areas first, with the reports in each', () => {
+    const issues = [issue(1, 27.71, 85.32), issue(2, 27.71, 85.32), issue(3, 27.708, 85.322), issue(4, 27.68, 85.31)]
+    const [first, second] = busiestAreas(heatmap, issues)
+
+    expect(first.count).toBe(3)
+    expect(first.issues.map((item) => item.id)).toEqual([1, 2, 3])
+    expect(second.issues.map((item) => item.id)).toEqual([4])
+    expect(busiestAreas(heatmap, issues, 1)).toHaveLength(1)
   })
 })
 

@@ -1,13 +1,14 @@
 import 'leaflet/dist/leaflet.css'
 
 import L from 'leaflet'
+import { HeatLayer } from 'leaflet.heat'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { formatNumber } from '../../lib/dates'
 import { REGISTER_DIGITS } from '../../lib/issues'
-import { cellBounds, cellOpacity, escapeHtml, type Heatmap, type MapPlace } from '../../lib/map'
+import { escapeHtml, HEAT_GRADIENT, heatMax, HEAT_SPREADS, heatPoints, type Heatmap, type MapPlace } from '../../lib/map'
 import { usePreferences } from '../../lib/preferences'
 import { VALLEY_BOUNDS, VALLEY_CENTER } from '../../lib/valley'
 
@@ -17,23 +18,26 @@ export interface IssueMapProps {
   view: MapView
   places: MapPlace[]
   heatmap: Heatmap | null
+  /** How far each area's glow reaches: an index into HEAT_SPREADS. */
+  spread?: number
 }
 
-// The brick and leaf colours from index.css, for shapes Leaflet draws itself.
-const BRICK = '#b4472c'
+const MIN_ZOOM = 11
 
 /**
  * The valley map with either one marker per place (reports share a place
- * because public locations are rounded to about 1 km) or shaded grid cells.
+ * because public locations are rounded to about 1 km) or a heatmap glow that
+ * grows warmer where reports are close together.
  * Links in marker popups open reports without reloading the page.
  */
-export function IssueMap({ view, places, heatmap }: IssueMapProps) {
+export function IssueMap({ view, places, heatmap, spread = 2 }: IssueMapProps) {
   const { t } = useTranslation()
   const { language } = usePreferences()
   const navigate = useNavigate()
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const layer = useRef<L.LayerGroup | null>(null)
+  const heat = useRef<HeatLayer | null>(null)
   const navigateRef = useRef(navigate)
 
   useEffect(() => {
@@ -45,7 +49,7 @@ export function IssueMap({ view, places, heatmap }: IssueMapProps) {
     const element = container.current
     if (!element) return
     const valley = L.latLngBounds([VALLEY_BOUNDS.minLat, VALLEY_BOUNDS.minLng], [VALLEY_BOUNDS.maxLat, VALLEY_BOUNDS.maxLng])
-    const instance = L.map(element, { maxBounds: valley.pad(0.05), minZoom: 11 }).setView([VALLEY_CENTER.lat, VALLEY_CENTER.lng], 12)
+    const instance = L.map(element, { maxBounds: valley.pad(0.05), minZoom: MIN_ZOOM }).setView([VALLEY_CENTER.lat, VALLEY_CENTER.lng], 12)
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -70,7 +74,7 @@ export function IssueMap({ view, places, heatmap }: IssueMapProps) {
     }
   }, [])
 
-  // Draw the markers or cells.
+  // Draw the markers or the heatmap.
   useEffect(() => {
     const group = layer.current
     if (!group) return
@@ -99,21 +103,21 @@ export function IssueMap({ view, places, heatmap }: IssueMapProps) {
           .addTo(group)
       }
     } else if (heatmap) {
-      for (const cell of heatmap.points) {
-        const label = t('map.cellCount', { count: cell.count, number: formatNumber(cell.count, language) })
-        L.rectangle(cellBounds(cell, heatmap.precision), {
-          color: BRICK,
-          weight: 1,
-          opacity: 0.35,
-          fillColor: BRICK,
-          fillOpacity: cellOpacity(cell.count, heatmap.max_count),
-        })
-          .bindTooltip(escapeHtml(label), { sticky: true })
-          .bindPopup(escapeHtml(label))
-          .addTo(group)
-      }
+      // Colours keep the same meaning at every zoom; see heatMax.
+      heat.current = new HeatLayer(heatPoints(heatmap), { max: heatMax(heatmap), maxZoom: MIN_ZOOM, minOpacity: 0.45, gradient: HEAT_GRADIENT })
+      // The plugin's types do not line up with @types/leaflet; it is an ordinary layer.
+      group.addLayer(heat.current as unknown as L.Layer)
+    }
+    return () => {
+      heat.current = null
     }
   }, [view, places, heatmap, language, t])
+
+  // Applied separately so changing the spread does not rebuild the layer.
+  useEffect(() => {
+    const radius = HEAT_SPREADS[spread] ?? HEAT_SPREADS[2]
+    heat.current?.setOptions({ radius, blur: Math.round(radius * 0.8) })
+  }, [spread, view, heatmap])
 
   return <div ref={container} className="h-[60vh] min-h-96 w-full overflow-hidden rounded-lg border border-line bg-subtle" />
 }

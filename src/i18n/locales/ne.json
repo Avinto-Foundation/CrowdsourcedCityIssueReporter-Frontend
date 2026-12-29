@@ -521,14 +521,9 @@
     "reports_other": "{{number}} रिपोर्ट",
     "places_one": "{{number}} स्थान",
     "places_other": "{{number}} स्थान",
-    "areas_one": "{{number}} क्षेत्र",
-    "areas_other": "{{number}} क्षेत्र",
-    "summaryHeatmap": "करिब १ किमीका {{areas}}मा {{reports}}",
     "none": "यी फिल्टरसँग मिल्ने कुनै रिपोर्ट छैन।",
     "placeCount_one": "यहाँ {{number}} रिपोर्ट",
     "placeCount_other": "यहाँ {{number}} रिपोर्ट",
-    "cellCount_one": "यस क्षेत्रमा {{number}} रिपोर्ट",
-    "cellCount_other": "यस क्षेत्रमा {{number}} रिपोर्ट",
     "asList": "यी रिपोर्टहरू सूचीमा हेर्नुहोस्",
     "error": "नक्सा लोड गर्न सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।",
     "legend": "नक्साको सङ्केत",
@@ -539,7 +534,23 @@
     "legendMore": "धेरै रिपोर्ट",
     "approximate": "बासिन्दाहरूको गोपनीयता जोगाउन स्थानहरू करिब १ किमीसम्म अनुमानित छन्।",
     "summaryOnMap": "नक्सामा {{reports}}",
-    "summaryShared": "नक्सामा {{places}}मा {{reports}}"
+    "summaryShared": "नक्सामा {{places}}मा {{reports}}",
+    "spread": "फैलावट",
+    "spreadNarrow": "साँघुरो",
+    "spreadWide": "फराकिलो",
+    "spreadSteps": {
+      "0": "सबैभन्दा साँघुरो",
+      "1": "साँघुरो",
+      "2": "मध्यम",
+      "3": "फराकिलो",
+      "4": "सबैभन्दा फराकिलो"
+    },
+    "busiest": {
+      "title": "सबैभन्दा धेरै रिपोर्ट भएका क्षेत्र",
+      "description": "सबैभन्दा धेरै रिपोर्ट भएका करिब १ किमीका क्षेत्रहरू, नक्साका सबैभन्दा गाढा भागसँग मिल्ने।",
+      "more_one": "र थप {{number}}",
+      "more_other": "र थप {{number}}"
+    }
   },
   "staff": {
     "workspace": "कर्मचारी कार्यक्षेत्र",

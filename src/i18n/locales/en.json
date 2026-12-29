@@ -521,14 +521,9 @@
     "reports_other": "{{number}} reports",
     "places_one": "{{number}} place",
     "places_other": "{{number}} places",
-    "areas_one": "{{number}} area",
-    "areas_other": "{{number}} areas",
-    "summaryHeatmap": "{{reports}} in {{areas}} of about 1 km",
     "none": "No reports match these filters.",
     "placeCount_one": "{{number}} report here",
     "placeCount_other": "{{number}} reports here",
-    "cellCount_one": "{{number}} report in this area",
-    "cellCount_other": "{{number}} reports in this area",
     "asList": "See these reports as a list",
     "error": "The map could not be loaded. Please try again later.",
     "legend": "Map key",
@@ -539,7 +534,23 @@
     "legendMore": "More reports",
     "approximate": "Locations are approximate, to about 1 km, to protect residents' privacy.",
     "summaryOnMap": "{{reports}} on the map",
-    "summaryShared": "{{reports}} on the map, at {{places}}"
+    "summaryShared": "{{reports}} on the map, at {{places}}",
+    "spread": "Spread",
+    "spreadNarrow": "Narrow",
+    "spreadWide": "Wide",
+    "spreadSteps": {
+      "0": "Narrowest",
+      "1": "Narrow",
+      "2": "Medium",
+      "3": "Wide",
+      "4": "Widest"
+    },
+    "busiest": {
+      "title": "Busiest areas",
+      "description": "The areas of about 1 km with the most reports, matching the warmest parts of the map.",
+      "more_one": "and {{number}} more",
+      "more_other": "and {{number}} more"
+    }
   },
   "staff": {
     "workspace": "Staff workspace",
