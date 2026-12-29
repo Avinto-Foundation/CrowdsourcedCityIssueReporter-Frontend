@@ -523,7 +523,6 @@
     "places_other": "{{number}} places",
     "areas_one": "{{number}} area",
     "areas_other": "{{number}} areas",
-    "summaryMarkers": "{{reports}} at {{places}}",
     "summaryHeatmap": "{{reports}} in {{areas}} of about 1 km",
     "none": "No reports match these filters.",
     "placeCount_one": "{{number}} report here",
@@ -538,7 +537,9 @@
     "legendNumber": "The number is how many reports are at that place.",
     "legendFewer": "Fewer reports",
     "legendMore": "More reports",
-    "approximate": "Locations are approximate, to about 1 km, to protect residents' privacy."
+    "approximate": "Locations are approximate, to about 1 km, to protect residents' privacy.",
+    "summaryOnMap": "{{reports}} on the map",
+    "summaryShared": "{{reports}} on the map, at {{places}}"
   },
   "staff": {
     "workspace": "Staff workspace",
@@ -860,5 +861,11 @@
       "removed": "The comment was removed."
     },
     "remarksValue": "Remarks: {{remarks}}"
+  },
+  "preferences": {
+    "button": "Language and dates",
+    "dates": "Dates",
+    "BS": "Bikram Sambat (BS)",
+    "AD": "Gregorian (AD)"
   }
 }

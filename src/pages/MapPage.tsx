@@ -66,12 +66,16 @@ export function MapPage() {
   if (data.status === 'success') {
     if (view === 'markers') {
       const reports = data.data.places.reduce((total, place) => total + place.issues.length, 0)
-      summary = reports === 0
-        ? t('map.none')
-        : t('map.summaryMarkers', {
-            reports: t('map.reports', { count: reports, number: number(reports) }),
-            places: t('map.places', { count: data.data.places.length, number: number(data.data.places.length) }),
-          })
+      const places = data.data.places.length
+      // Places only matter when some reports share one, as the numbered markers show.
+      if (reports === 0) summary = t('map.none')
+      else if (places === reports) summary = t('map.summaryOnMap', { reports: t('map.reports', { count: reports, number: number(reports) }) })
+      else {
+        summary = t('map.summaryShared', {
+          reports: t('map.reports', { count: reports, number: number(reports) }),
+          places: t('map.places', { count: places, number: number(places) }),
+        })
+      }
     } else if (data.data.heatmap) {
       const { total_issues: reports, points } = data.data.heatmap
       summary = reports === 0

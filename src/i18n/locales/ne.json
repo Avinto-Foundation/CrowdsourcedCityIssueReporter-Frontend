@@ -523,7 +523,6 @@
     "places_other": "{{number}} स्थान",
     "areas_one": "{{number}} क्षेत्र",
     "areas_other": "{{number}} क्षेत्र",
-    "summaryMarkers": "{{places}}मा {{reports}}",
     "summaryHeatmap": "करिब १ किमीका {{areas}}मा {{reports}}",
     "none": "यी फिल्टरसँग मिल्ने कुनै रिपोर्ट छैन।",
     "placeCount_one": "यहाँ {{number}} रिपोर्ट",
@@ -538,7 +537,9 @@
     "legendNumber": "सङ्ख्याले त्यस स्थानमा कति रिपोर्ट छन् भनी जनाउँछ।",
     "legendFewer": "कम रिपोर्ट",
     "legendMore": "धेरै रिपोर्ट",
-    "approximate": "बासिन्दाहरूको गोपनीयता जोगाउन स्थानहरू करिब १ किमीसम्म अनुमानित छन्।"
+    "approximate": "बासिन्दाहरूको गोपनीयता जोगाउन स्थानहरू करिब १ किमीसम्म अनुमानित छन्।",
+    "summaryOnMap": "नक्सामा {{reports}}",
+    "summaryShared": "नक्सामा {{places}}मा {{reports}}"
   },
   "staff": {
     "workspace": "कर्मचारी कार्यक्षेत्र",
@@ -860,5 +861,11 @@
       "removed": "टिप्पणी हटाइयो।"
     },
     "remarksValue": "कैफियत: {{remarks}}"
+  },
+  "preferences": {
+    "button": "भाषा र मिति",
+    "dates": "मिति",
+    "BS": "विक्रम संवत् (वि.सं.)",
+    "AD": "ईस्वी संवत् (ई.सं.)"
   }
 }
