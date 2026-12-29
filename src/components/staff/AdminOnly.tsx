@@ -11,7 +11,12 @@ import { textLinkClass } from '../ui/buttonStyles'
  * Superadmin alone with `superadminOnly`. Other staff are told who it is for.
  * Used inside the staff workspace, which has already checked for staff.
  */
-export function AdminOnly({ children, superadminOnly = false }: { children: ReactNode; superadminOnly?: boolean }) {
+export function AdminOnly({ children, superadminOnly = false, message }: {
+  children: ReactNode
+  superadminOnly?: boolean
+  /** Who looks after this page, shown to staff who cannot use it. */
+  message?: string
+}) {
   const { t } = useTranslation()
   const { user } = useSession()
   const allowed = superadminOnly ? user?.role === 'Superadmin' : isAdmin(user)
@@ -21,7 +26,7 @@ export function AdminOnly({ children, superadminOnly = false }: { children: Reac
   return (
     <div className="mx-(--page-mx) flex max-w-3xl flex-col gap-gutter-md px-gutter-md py-(--page-pad-y) sm:px-page-margin">
       <h1 className="text-headline-lg text-ink">{t('accounts.onlyTitle')}</h1>
-      <p className="text-body-lg text-muted">{superadminOnly ? t('accounts.onlySuperadmin') : t('accounts.onlyAdmins')}</p>
+      <p className="text-body-lg text-muted">{message ?? (superadminOnly ? t('accounts.onlySuperadmin') : t('accounts.onlyAdmins'))}</p>
       <Link to="/staff" className={`self-start ${textLinkClass}`}>{t('staff.back')}</Link>
     </div>
   )

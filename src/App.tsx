@@ -23,6 +23,8 @@ const StaffPage = lazy(() => import('./pages/StaffPage').then((module) => ({ def
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })))
 const StaffAccountsPage = lazy(() => import('./pages/StaffAccountsPage').then((module) => ({ default: module.StaffAccountsPage })))
 const CreateStaffAccountPage = lazy(() => import('./pages/CreateStaffAccountPage').then((module) => ({ default: module.CreateStaffAccountPage })))
+const FlagsPage = lazy(() => import('./pages/FlagsPage').then((module) => ({ default: module.FlagsPage })))
+const ReopenRequestsPage = lazy(() => import('./pages/ReopenRequestsPage').then((module) => ({ default: module.ReopenRequestsPage })))
 const ReportPage = lazy(() => import('./pages/ReportPage').then((module) => ({ default: module.ReportPage })))
 
 export default function App() {
@@ -47,6 +49,8 @@ export default function App() {
               <Route index element={<DashboardPage />} />
               <Route path="reports" element={<StaffPage />} />
               <Route path="issues/:issueId" element={<StaffIssuePage />} />
+              <Route path="flags" element={<FlagsPage />} />
+              <Route path="reopen-requests" element={<ReopenRequestsPage />} />
               <Route path="accounts" element={<StaffAccountsPage />} />
               <Route path="accounts/new" element={<CreateStaffAccountPage />} />
             </Route>

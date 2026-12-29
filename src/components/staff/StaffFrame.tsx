@@ -1,4 +1,4 @@
-import { Bell, ClipboardList, LayoutDashboard, LogOut, Map, Menu, Rows3, UserRound, Users, X, type LucideIcon } from 'lucide-react'
+import { Bell, ClipboardList, Flag, LayoutDashboard, LogOut, Map, Menu, RotateCcw, Rows3, UserRound, Users, X, type LucideIcon } from 'lucide-react'
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router'
@@ -8,9 +8,11 @@ import { NotificationBell } from '../layout/NotificationBell'
 import { CalendarToggle, LanguageToggle } from '../layout/PreferenceToggles'
 import { useUnreadCount } from '../layout/useUnreadCount'
 import { formatNumber } from '../../lib/dates'
+import { countPending, MODERATION_CHANGED } from '../../lib/moderation'
 import { usePreferences } from '../../lib/preferences'
 import { useSession } from '../../lib/session'
 import { isAdmin } from '../../lib/staff'
+import { useAsync } from '../../lib/useAsync'
 
 interface SidebarLink {
   to: string
@@ -19,12 +21,16 @@ interface SidebarLink {
   /** Other addresses that belong to this page, such as a report opened from the list. */
   also?: string[]
   adminOnly?: boolean
+  /** Which waiting count to show beside it. */
+  count?: 'flags' | 'reopen'
 }
 
 /** The workspace pages, in sidebar order. */
 const WORKSPACE_LINKS: SidebarLink[] = [
   { to: '/staff', key: 'staff.sidebar.dashboard', icon: LayoutDashboard },
   { to: '/staff/reports', key: 'staff.sidebar.reports', icon: ClipboardList, also: ['/staff/issues/'] },
+  { to: '/staff/flags', key: 'staff.sidebar.flags', icon: Flag, adminOnly: true, count: 'flags' },
+  { to: '/staff/reopen-requests', key: 'staff.sidebar.reopen', icon: RotateCcw, adminOnly: true, count: 'reopen' },
   { to: '/staff/accounts', key: 'staff.sidebar.accounts', icon: Users, adminOnly: true },
 ]
 
@@ -130,11 +136,11 @@ export function StaffFrame({ children }: { children: ReactNode }) {
 
 function Sidebar({ unread, onNavigate }: { unread: number; onNavigate?: () => void }) {
   const { t } = useTranslation()
-  const { language } = usePreferences()
   const { user, signOut } = useSession()
   const { pathname } = useLocation()
   const [signingOut, setSigningOut] = useState(false)
   const admin = isAdmin(user)
+  const pending = usePendingCounts(admin)
 
   function linkClass(link: { also?: string[] }) {
     return ({ isActive }: { isActive: boolean }) => {
@@ -173,18 +179,14 @@ function Sidebar({ unread, onNavigate }: { unread: number; onNavigate?: () => vo
         {WORKSPACE_LINKS.filter((link) => !link.adminOnly || admin).map((link) => (
           <NavLink key={link.to} to={link.to} end onClick={onNavigate} className={linkClass(link)}>
             <link.icon size={20} aria-hidden="true" className="shrink-0" />
-            {t(link.key)}
+            <span className="flex-1">{t(link.key)}</span>
+            {link.count && <CountBadge count={pending?.[link.count] ?? 0} label="staff.sidebar.waiting" />}
           </NavLink>
         ))}
         <NavLink to="/notifications" onClick={onNavigate} className={linkClass({})}>
           <Bell size={20} aria-hidden="true" className="shrink-0" />
           <span className="flex-1">{t('notifications.title')}</span>
-          {unread > 0 && (
-            <span className="rounded-full bg-brick px-2 py-0.5 text-label-sm text-white tabular-nums">
-              <span className="sr-only">{t('notifications.unreadCount', { count: unread, number: formatNumber(unread, language) })}</span>
-              <span aria-hidden="true">{formatNumber(unread, language)}</span>
-            </span>
-          )}
+          <CountBadge count={unread} label="notifications.unreadCount" />
         </NavLink>
       </nav>
 
@@ -224,4 +226,36 @@ function Sidebar({ unread, onNavigate }: { unread: number; onNavigate?: () => vo
       </div>
     </div>
   )
+}
+
+/** A small count beside a sidebar item, read out with its meaning. */
+function CountBadge({ count, label }: { count: number; label: string }) {
+  const { t } = useTranslation()
+  const { language } = usePreferences()
+  if (count <= 0) return null
+  const number = formatNumber(count, language)
+  return (
+    <span className="rounded-full bg-brick px-2 py-0.5 text-label-sm text-white tabular-nums">
+      <span className="sr-only">{t(label, { count, number })}</span>
+      <span aria-hidden="true">{number}</span>
+    </span>
+  )
+}
+
+/**
+ * How many flags and reopening requests wait for an admin. Checked again on
+ * every page change and after each moderation decision.
+ */
+function usePendingCounts(admin: boolean): { flags: number; reopen: number } | null {
+  const { pathname } = useLocation()
+  const [tick, setTick] = useState(0)
+
+  useEffect(() => {
+    const refresh = () => setTick((value) => value + 1)
+    window.addEventListener(MODERATION_CHANGED, refresh)
+    return () => window.removeEventListener(MODERATION_CHANGED, refresh)
+  }, [])
+
+  const counts = useAsync((signal) => (admin ? countPending(signal) : Promise.resolve(null)), [admin, pathname, tick])
+  return counts.status === 'success' ? counts.data : null
 }

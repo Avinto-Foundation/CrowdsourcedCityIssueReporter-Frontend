@@ -649,7 +649,11 @@
       "publicLabel": "Public site",
       "publicHeading": "Public site",
       "openMenu": "Open workspace menu",
-      "closeMenu": "Close workspace menu"
+      "closeMenu": "Close workspace menu",
+      "flags": "Flags",
+      "reopen": "Reopen requests",
+      "waiting_one": "{{number}} waiting for a decision",
+      "waiting_other": "{{number}} waiting for a decision"
     },
     "backToReports": "All reports"
   },
@@ -778,5 +782,83 @@
       "another": "Create another account",
       "toList": "Back to staff accounts"
     }
+  },
+  "moderation": {
+    "notes": "Notes",
+    "remarks": "Remarks",
+    "byOn": "by {{name}} on {{date}}",
+    "notesValue": "Notes: {{notes}}",
+    "flags": {
+      "title": "Flags",
+      "description": "Residents flag reports they think are fake, duplicated, misleading or inappropriate. Decide what happens to each one.",
+      "filtersLabel": "Filter flags",
+      "status": "Status",
+      "reason": "Reason",
+      "anyReason": "Any reason",
+      "statuses": {
+        "Pending": "Waiting for a decision",
+        "Reviewed": "Reviewed",
+        "Dismissed": "Dismissed",
+        "all": "All flags"
+      },
+      "count_one": "{{number}} flag",
+      "count_other": "{{number}} flags",
+      "error": "The flags could not be loaded. Please try again later.",
+      "nonePending": "No flags are waiting for a decision.",
+      "noMatch": "No flags match these filters.",
+      "flaggedAs": "Flagged as: {{reason}}",
+      "flaggedBy": "Flagged by {{name}} on {{date}}",
+      "flaggedOn": "Flagged on {{date}}",
+      "hide": "Hide report",
+      "review": "Mark reviewed, keep public",
+      "dismiss": "Dismiss flag",
+      "hideHint": "Hiding the report also settles its other flags, and the reporter is told.",
+      "alreadyHidden": "This report is already hidden from the public.",
+      "restore": "Show report to the public again",
+      "done": {
+        "hide": "\"{{title}}\" is now hidden from the public.",
+        "review": "The flag on \"{{title}}\" is marked reviewed.",
+        "dismiss": "The flag on \"{{title}}\" was dismissed.",
+        "restore": "\"{{title}}\" is public again."
+      },
+      "onlyAdmins": "Only District Admins and the Superadmin review flags."
+    },
+    "reopen": {
+      "title": "Reopen requests",
+      "description": "Reporters can ask to reopen a resolved report if the problem is back or was not fixed. Approving moves it back to Under Review.",
+      "status": "Status",
+      "statuses": {
+        "Pending": "Waiting for a decision",
+        "Approved": "Approved",
+        "Rejected": "Rejected",
+        "all": "All requests"
+      },
+      "count_one": "{{number}} request",
+      "count_other": "{{number}} requests",
+      "error": "The requests could not be loaded. Please try again later.",
+      "nonePending": "No requests are waiting for a decision.",
+      "noMatch": "No requests have this status.",
+      "reason": "Why the reporter wants it reopened",
+      "requestedBy": "Asked by {{name}} on {{date}}",
+      "requestedOn": "Asked on {{date}}",
+      "approve": "Approve and reopen",
+      "reject": "Reject",
+      "hint": "The reporter is told your decision and sees your remarks.",
+      "done": {
+        "Approved": "\"{{title}}\" is reopened and back under review.",
+        "Rejected": "The request to reopen \"{{title}}\" was rejected."
+      },
+      "onlyAdmins": "Only District Admins and the Superadmin decide on reopen requests."
+    },
+    "comments": {
+      "hint": "Remove comments that break the rules. The author is told.",
+      "remove": "Remove",
+      "confirm": "Remove this comment from the report?",
+      "reason": "Reason",
+      "reasonHint": "The author sees this reason.",
+      "removeYes": "Yes, remove",
+      "removed": "The comment was removed."
+    },
+    "remarksValue": "Remarks: {{remarks}}"
   }
 }
